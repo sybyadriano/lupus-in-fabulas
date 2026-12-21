@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lupus in Fabula — by Adriano</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    colors: {
+                        midnight: {
+                            950: '#070913',
+                            900: '#0d1224',
+                            800: '#151d38'
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top, #17203f 0%, #0b0f1e 55%, #060811 100%);
+            min-height: 100vh;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+            color: #090d16;
+            transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 8px 24px rgba(234, 179, 8, 0.25);
+        }
+        .gold-btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .gold-btn:active {
+            transform: translateY(1px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out; }
+        .animate-slide-up { animation: slideUp 0.3s ease-out; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500/30 selection:text-gold-200">
+    <!-- Barra superiore -->
+    <header class="sticky top-0 z-40 border-b border-gold-500/20 bg-midnight-950/85 backdrop-blur-md">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <button type="button" id="btn-home" class="flex items-center gap-2.5 text-left group">
+                <span class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400">
+                    <i class="fa-solid fa-moon"></i>
+                </span>
+                <div>
+                    <h1 class="font-display text-base sm:text-lg font-bold text-gold-400 leading-tight">Lupus in Fabula</h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">by Adriano</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <span id="phase-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/90 border border-slate-700 text-slate-200">
+                    Setup
+                </span>
+                <button type="button" id="btn-toggle-audio" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-gold-500/30 text-xs sm:text-sm font-medium text-gold-300 flex items-center gap-1.5 transition" title="Audio creepy">
+                    <i class="fa-solid fa-music"></i>
+                    <span id="audio-label">Audio ON</span>
+                </button>
+                <button type="button" id="btn-open-log" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-gold-500/30 text-xs sm:text-sm font-medium text-gold-300 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Diario</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenitore principale -->
+    <main class="max-w-4xl mx-auto px-4 py-6 sm:py-8">
+        <div id="app" class="min-h-[60vh]"></div>
+    </main>
+
+    <!-- Toast di notifica -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900/95 border border-gold-500/50 text-gold-200 text-sm font-medium shadow-2xl max-w-md w-[92%] text-center"></div>
+
+    <!-- Modal Diario di Partita -->
+    <div id="log-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+        <div class="glass-card w-full max-w-lg rounded-2xl max-h-[85vh] flex flex-col border border-gold-500/40 overflow-hidden">
+            <div class="p-4 border-b border-gold-500/20 flex items-center justify-between bg-midnight-900/90">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-scroll text-gold-400"></i>
+                    <h3 class="font-display font-bold text-gold-400">Diario di Partita</h3>
+                </div>
+                <button type="button" id="btn-close-log" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="log-content" class="p-4 overflow-y-auto space-y-2.5 text-sm"></div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // Costanti di configurazione
+        const MAX_PLAYERS = 20;
+        const MIN_PLAYERS = 4;
+        const STORAGE_KEY_PLAYERS = 'lnb_players_v2';
+        const STORAGE_KEY_CUSTOM_ROLES = 'lnb_custom_roles_v2';
+
+        // Catalogo ruoli base richiesti
+        const BASE_ROLES = {
+            wolf: {
+                id: 'wolf',
+                name: 'Lupi/o',
+                team: 'wolves',
+                teamLabel: 'Branco',
+                icon: 'fa-wolf-pack-battalion',
+                color: 'text-rose-400',
+                bg: 'bg-rose-950/60',
+                border: 'border-rose-500/40',
+                nightAction: 'wolf',
+                description: 'Ogni notte il branco sceglie una vittima da sbranare. Vincono se pareggiano o superano i contadini.'
+            },
+            villager: {
+                id: 'villager',
+                name: 'Contadino',
+                team: 'village',
+                teamLabel: 'Villaggio',
+                icon: 'fa-wheat-awn',
+                color: 'text-emerald-400',
+                bg: 'bg-emerald-950/60',
+                border: 'border-emerald-500/40',
+                nightAction: null,
+                description: 'Non ha poteri notturni, ma il suo voto di giorno è decisivo per eliminare i Lupi al rogo.'
+            },
+            seer: {
+                id: 'seer',
+                name: 'Veggente',
+                team: 'village',
+                teamLabel: 'Villaggio',
+                icon: 'fa-eye',
+                color: 'text-sky-400',
+                bg: 'bg-sky-950/60',
+                border: 'border-sky-500/40',
+                nightAction: 'seer',
+                description: 'Ogni notte può ispezionare un giocatore per scoprire se fa parte del Branco o del Villaggio.'
+            },
+            pulla: {
+                id: 'pulla',
+                name: 'Pulla',
+                team: 'village',
+                teamLabel: 'Villaggio',
+                icon: 'fa-shield-halved',
+                color: 'text-indigo-400',
+                bg: 'bg-indigo-950/60',
+                border: 'border-indigo-500/40',
+                nightAction: 'pulla',
+                description: 'Ogni notte protegge un giocatore dall’attacco dei Lupi (non può proteggere la stessa persona due notti di fila).'
+            },
+            cupid: {
+                id: 'cupid',
+                name: 'Cupido',
+                team: 'village',
+                teamLabel: 'Villaggio',
+                icon: 'fa-heart',
+                color: 'text-pink-400',
+                bg: 'bg-pink-950/60',
+                border: 'border-pink-500/40',
+                nightAction: 'cupid',
+                description: 'La prima notte unisce due giocatori con un legame d’amore: se uno muore, l’altro muore di dolore.'
+            },
+            purpu: {
+                id: 'purpu',
+                name: 'Purpu',
+                team: 'solo',
+                teamLabel: 'Solitario',
+                icon: 'fa-masks-theater',
+                color: 'text-amber-400',
+                bg: 'bg-amber-950/60',
+                border: 'border-amber-500/40',
+                nightAction: null,
+                description: 'Obiettivo: farsi eliminare al rogo durante il giorno. Se il villaggio lo vota fuori, vince da solo!'
+            },
+            marmocchio: {
+                id: 'marmocchio',
+                name: 'Marmocchio',
+                team: 'village',
+                teamLabel: 'Villaggio',
+                icon: 'fa-child-reaching',
+                color: 'text-cyan-300',
+                bg: 'bg-cyan-950/60',
+                border: 'border-cyan-500/40',
+                nightAction: 'marmocchio',
+                description: 'La prima notte sceglie una persona: se quella persona muore, il Marmocchio eredita il suo ruolo.'
+            }
+        };
+
+        // Caricamento sicuro dal localStorage
+        function loadSavedNames() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_PLAYERS);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed) && parsed.length >= MIN_PLAYERS) {
+                    return parsed.slice(0, MAX_PLAYERS).map(String);
+                }
+            } catch (e) {
+                console.warn('Impossibile leggere i nomi salvati:', e);
+            }
+            return ['Giocatore 1', 'Giocatore 2', 'Giocatore 3', 'Giocatore 4', 'Giocatore 5', 'Giocatore 6'];
+        }
+
+        function loadCustomRoles() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_ROLES);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                console.warn('Impossibile leggere i ruoli personalizzati:', e);
+                return [];
+            }
+        }
+
+        function saveCustomRoles(roles) {
+            try {
+                localStorage.setItem(STORAGE_KEY_CUSTOM_ROLES, JSON.stringify(roles));
+            } catch (e) {
+                console.warn('Impossibile salvare i ruoli personalizzati:', e);
+            }
+        }
+
+        // Stato globale dell'applicazione
+        const state = {
+            screen: 'setup', // setup | role_pass | role_reveal | night_transition | night_cupid | night_wolves | night_pulla | night_seer | dawn | day_vote | game_over
+            round: 1,
+            names: loadSavedNames(),
+            customRoles: loadCustomRoles(),
+            wolfKillsPerNight: 1,
+            pullaLinkedDeath: true,
+            pullaTurnsWolfOnSave: false,
+            pullaNoLimitRepeat: false,
+            roleCounts: {
+                wolf: 2,
+                villager: 1,
+                pulla: 1,
+                purpu: 1,
+                seer: 1,
+                cupid: 1,
+                marmocchio: 1
+            },
+            customRoleCounts: {},
+            players: [],
+            roleRevealIndex: 0,
+            lovers: [], // [id1, id2]
+            marmocchioTargets: {}, // { marmocchioPlayerId: targetPlayerId }
+            lastPullaTargetId: null,
+            nightActions: {
+                wolfTargetIds: [],
+                pullaTargetId: null,
+                seerTargetId: null,
+                seerResult: null
+            },
+            dawnDeaths: [],
+            lastVoteSummary: '',
+            winner: null, // { team, title, subtitle, playerIds }
+            log: [],
+            transitionInfo: null,
+            nextNightStep: null,
+            timerSeconds: 180,
+            timerRunning: false
+        };
+
+        let timerInterval = null;
+        const appContainer = document.getElementById('app');
+
+        // Motore audio creepy (carillon sintetizzato via Web Audio API, zero file esterni)
+        const creepyAudio = {
+            ctx: null,
+            enabled: true,
+            loopTimer: null,
+            step: 0,
+            mode: 'night', // 'night' | 'day' | 'vote'
+            patterns: {
+                // Melodia a carillon inquietante (frequenze in Hz, 0 = pausa)
+                night: [659.25, 0, 622.25, 0, 659.25, 0, 493.88, 0, 587.33, 0, 523.25, 0, 440.00, 0, 0, 0],
+                day:   [440.00, 0, 523.25, 0, 659.25, 0, 587.33, 0, 523.25, 0, 493.88, 0, 440.00, 0, 0, 0],
+                vote:  [311.13, 311.13, 0, 293.66, 0, 277.18, 261.63, 0, 220.00, 0, 207.65, 0, 196.00, 0, 0, 0]
+            },
+            ensureContext() {
+                if (!this.enabled) return null;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!this.ctx) {
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+                return this.ctx;
+            },
+            playBellNote(freq, duration = 0.75, gainPeak = 0.045) {
+                const ctx = this.ensureContext();
+                if (!ctx || !freq) return;
+                const now = ctx.currentTime;
+
+                const osc = ctx.createOscillator();
+                const overtone = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                // Armonica leggera da carillon metallico
+                overtone.type = 'triangle';
+                overtone.frequency.setValueAtTime(freq * 2, now);
+
+                const overtoneGain = ctx.createGain();
+                overtoneGain.gain.setValueAtTime(0.18, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                overtone.connect(overtoneGain);
+                overtoneGain.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                overtone.start(now);
+                osc.stop(now + duration + 0.05);
+                overtone.stop(now + duration + 0.05);
+            },
+            setMode(nextMode) {
+                this.mode = nextMode;
+                this.step = 0;
+            },
+            start() {
+                if (!this.enabled) return;
+                this.stop();
+                const tempoMs = this.mode === 'vote' ? 320 : 420;
+                this.loopTimer = setInterval(() => {
+                    if (!this.enabled) return;
+                    const seq = this.patterns[this.mode] || this.patterns.night;
+                    const freq = seq[this.step % seq.length];
+                    this.step++;
+                    if (freq > 0) {
+                        const peak = this.mode === 'vote' ? 0.055 : 0.04;
+                        this.playBellNote(freq, 0.85, peak);
+                    }
+                }, tempoMs);
+            },
+            stop() {
+                if (this.loopTimer) {
+                    clearInterval(this.loopTimer);
+                    this.loopTimer = null;
+                }
+            },
+            toggle() {
+                this.enabled = !this.enabled;
+                if (!this.enabled) {
+                    this.stop();
+                } else {
+                    this.ensureContext();
+                    this.start();
+                }
+                const label = document.getElementById('audio-label');
+                if (label) label.textContent = this.enabled ? 'Audio ON' : 'Audio OFF';
+            },
+            playSting(kind) {
+                if (!this.enabled) return;
+                if (kind === 'wolf') {
+                    this.playBellNote(196.0, 1.1, 0.06);
+                    setTimeout(() => this.playBellNote(185.0, 1.4, 0.05), 260);
+                } else if (kind === 'dawn') {
+                    this.playBellNote(523.25, 0.9, 0.045);
+                    setTimeout(() => this.playBellNote(659.25, 1.2, 0.045), 220);
+                }
+            }
+        };
+
+        // Restituisce il dizionario completo (base + personalizzati)
+        function getAllRoles() {
+            const map = { ...BASE_ROLES };
+            for (const cr of state.customRoles) {
+                map[cr.id] = {
+                    id: cr.id,
+                    name: cr.name,
+                    team: cr.team || 'village',
+                    teamLabel: cr.team === 'wolves' ? 'Branco' : (cr.team === 'solo' ? 'Solitario' : 'Villaggio'),
+                    icon: cr.icon || 'fa-wand-sparkles',
+                    color: cr.team === 'wolves' ? 'text-rose-400' : (cr.team === 'solo' ? 'text-amber-400' : 'text-violet-300'),
+                    bg: cr.team === 'wolves' ? 'bg-rose-950/60' : (cr.team === 'solo' ? 'bg-amber-950/60' : 'bg-violet-950/60'),
+                    border: cr.team === 'wolves' ? 'border-rose-500/40' : (cr.team === 'solo' ? 'border-amber-500/40' : 'border-violet-500/40'),
+                    nightAction: null,
+                    description: cr.description || 'Ruolo personalizzato creato dal gruppo.',
+                    isCustom: true
+                };
+            }
+            return map;
+        }
+
+        function showToast(msg, duration = 3000) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.add('hidden'), duration);
+        }
+
+        function addLog(text, tag = 'Info') {
+            state.log.unshift({
+                round: state.round,
+                tag,
+                text,
+                time: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+            });
+        }
+
+        function saveNames() {
+            try {
+                localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(state.names));
+            } catch (e) {
+                // Ignora errori di storage
+            }
+        }
+
+        function getAlivePlayers() {
+            return state.players.filter(p => p.alive);
+        }
+
+        function getSpecialRolesTotal() {
+            const specialBase = Object.values(state.roleCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+            const specialCustom = Object.values(state.customRoleCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+            return specialBase + specialCustom;
+        }
+
+        function getVillagerCount() {
+            return Number(state.roleCounts.villager) || 0;
+        }
+
+        function updatePhaseBadge() {
+            const badge = document.getElementById('phase-badge');
+            if (!badge) return;
+            const labels = {
+                setup: 'Setup',
+                role_pass: 'Distribuzione',
+                role_reveal: 'Ruolo Segreto',
+                night_transition: `Notte ${state.round}`,
+                night_cupid: `Notte ${state.round} • Cupido`,
+                night_marmocchio: `Notte ${state.round} • Marmocchio`,
+                night_wolves: `Notte ${state.round} • Branco`,
+                night_pulla: `Notte ${state.round} • Pulla`,
+                night_seer: `Notte ${state.round} • Veggente`,
+                dawn: `Alba ${state.round}`,
+                day_vote: `Giorno ${state.round} • Rogo`,
+                game_over: 'Fine Partita'
+            };
+            badge.textContent = labels[state.screen] || 'Partita';
+        }
+
+        // Gestione timer diurno
+        function stopTimer() {
+            state.timerRunning = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // Eliminazione con legame d'amore di Cupido
+        function killPlayerWithLove(playerId, cause, deathsCollector) {
+            const roles = getAllRoles();
+            const player = state.players.find(p => p.id === playerId);
+            if (!player || !player.alive) return;
+
+            player.alive = false;
+            deathsCollector.push({ player, cause });
+            addLog(`${player.name} è stato eliminato (${cause}).`, 'Morte');
+
+            // Se la persona eliminata era stata scelta da uno o più Marmocchi vivi, ereditano il suo ruolo
+            const inheritedRole = player.role;
+            const inheritedRoleObj = roles[inheritedRole] || BASE_ROLES.villager;
+            for (const [marmIdStr, targetId] of Object.entries(state.marmocchioTargets)) {
+                if (Number(targetId) === player.id) {
+                    const marm = state.players.find(p => p.id === Number(marmIdStr));
+                    if (marm && marm.alive) {
+                        marm.role = inheritedRole;
+                        delete state.marmocchioTargets[marm.id];
+                        addLog(`${player.name} è morto: il Marmocchio ${marm.name} eredita il suo ruolo.`, 'Marmocchio');
+                        showToast(`${marm.name} (Marmocchio) eredita il ruolo (${inheritedRoleObj.name}) di ${player.name}!`, 4200);
+                    }
+                }
+            }
+
+            if (state.lovers.includes(player.id)) {
+                const partnerId = state.lovers.find(id => id !== player.id);
+                const partner = state.players.find(p => p.id === partnerId);
+                if (partner && partner.alive) {
+                    killPlayerWithLove(partner.id, 'morte di dolore per amore', deathsCollector);
+                }
+            }
+        }
+
+        // Controllo condizioni di vittoria
+        function checkWinCondition(votedPurpu = false) {
+            if (votedPurpu) {
+                const purpuPlayers = state.players.filter(p => p.role === 'purpu');
+                return {
+                    team: 'solo',
+                    title: 'Vittoria del Purpu!',
+                    subtitle: 'Il Purpu ha convinto il borgo a eliminarlo al rogo.',
+                    playerIds: purpuPlayers.map(p => p.id)
+                };
+            }
+
+            const alive = getAlivePlayers();
+            const aliveWolves = alive.filter(p => p.role === 'wolf').length;
+            const aliveNonWolves = alive.filter(p => p.role !== 'wolf').length;
+
+            if (aliveWolves === 0) {
+                return {
+                    team: 'village',
+                    title: 'Vittoria del Villaggio!',
+                    subtitle: 'Tutti i Lupi sono stati eliminati. Il borgo è salvo.',
+                    playerIds: state.players.filter(p => p.role !== 'wolf' && p.role !== 'purpu').map(p => p.id)
+                };
+            }
+
+            if (aliveWolves >= aliveNonWolves) {
+                return {
+                    team: 'wolves',
+                    title: 'Vittoria del Branco!',
+                    subtitle: 'I Lupi hanno eguagliato o superato il resto del borgo.',
+                    playerIds: state.players.filter(p => p.role === 'wolf').map(p => p.id)
+                };
+            }
+
+            return null;
+        }
+
+        // Avvio partita
+        function startGame() {
+            const cleanedNames = state.names.map(n => n.trim()).filter(Boolean);
+            if (cleanedNames.length < MIN_PLAYERS) {
+                showToast(`Servono almeno ${MIN_PLAYERS} giocatori.`);
+                return;
+            }
+            if (cleanedNames.length > MAX_PLAYERS) {
+                showToast(`Massimo ${MAX_PLAYERS} giocatori consentiti.`);
+                return;
+            }
+            if (getSpecialRolesTotal() > cleanedNames.length) {
+                showToast('Hai assegnato più ruoli speciali dei giocatori disponibili.');
+                return;
+            }
+
+            const pool = [];
+            for (const [roleId, count] of Object.entries(state.roleCounts)) {
+                for (let i = 0; i < (Number(count) || 0); i++) pool.push(roleId);
+            }
+            for (const [roleId, count] of Object.entries(state.customRoleCounts)) {
+                for (let i = 0; i < (Number(count) || 0); i++) pool.push(roleId);
+            }
+            const remaining = cleanedNames.length - pool.length;
+            for (let i = 0; i < remaining; i++) pool.push('villager');
+
+            // Fisher-Yates shuffle
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            state.players = cleanedNames.map((name, idx) => ({
+                id: idx + 1,
+                name,
+                role: pool[idx],
+                alive: true
+            }));
+
+            state.round = 1;
+            state.lovers = [];
+            state.marmocchioTargets = {};
+            state.lastPullaTargetId = null;
+            state.dawnDeaths = [];
+            state.lastVoteSummary = '';
+            state.winner = null;
+            state.log = [];
+            state.roleRevealIndex = 0;
+            state.screen = 'role_pass';
+
+            addLog(`Partita avviata con ${state.players.length} giocatori.`, 'Setup');
+            render();
+        }
+
+        // Sequenza notturna
+        function startNightPhase() {
+            state.nightActions = {
+                wolfTargetIds: [],
+                pullaTargetId: null,
+                seerTargetId: null,
+                seerResult: null
+            };
+
+            const hasAliveCupid = state.round === 1 && state.players.some(p => p.role === 'cupid' && p.alive);
+            if (hasAliveCupid) {
+                state.transitionInfo = {
+                    title: `Notte ${state.round} — Cupido`,
+                    subtitle: 'Il borgo si addormenta',
+                    instruction: 'Passa il dispositivo a Cupido per unire due innamorati.',
+                    buttonText: 'Apri Azione Cupido',
+                    icon: 'fa-heart',
+                    iconColor: 'text-pink-400'
+                };
+                state.nextNightStep = 'night_cupid';
+                state.screen = 'night_transition';
+            } else {
+                advanceAfterCupid();
+            }
+            render();
+        }
+
+        function advanceAfterCupid() {
+            const hasPendingMarmocchio = state.round === 1 && state.players.some(
+                p => p.role === 'marmocchio' && p.alive && !state.marmocchioTargets[p.id]
+            );
+            if (hasPendingMarmocchio) {
+                state.transitionInfo = {
+                    title: `Notte ${state.round} — Marmocchio`,
+                    subtitle: 'Una scelta per il futuro',
+                    instruction: 'Passa il dispositivo al Marmocchio per scegliere una persona di cui prendere il ruolo alla morte.',
+                    buttonText: 'Apri Azione Marmocchio',
+                    icon: 'fa-child-reaching',
+                    iconColor: 'text-cyan-300'
+                };
+                state.nextNightStep = 'night_marmocchio';
+                state.screen = 'night_transition';
+            } else {
+                queueWolvesStep();
+            }
+        }
+
+        function queueWolvesStep() {
+            state.transitionInfo = {
+                title: `Notte ${state.round} — Lupi/o`,
+                subtitle: 'Il branco si sveglia',
+                instruction: 'Passa il dispositivo ai Lupi per scegliere la vittima della notte.',
+                buttonText: 'Apri Azione Lupi',
+                icon: 'fa-wolf-pack-battalion',
+                iconColor: 'text-rose-400'
+            };
+            state.nextNightStep = 'night_wolves';
+            state.screen = 'night_transition';
+        }
+
+        function advanceAfterWolves() {
+            const hasAlivePulla = state.players.some(p => p.role === 'pulla' && p.alive);
+            if (hasAlivePulla) {
+                state.transitionInfo = {
+                    title: `Notte ${state.round} — Pulla`,
+                    subtitle: 'La ronda notturna',
+                    instruction: 'Passa il dispositivo alla Pulla per proteggere un giocatore.',
+                    buttonText: 'Apri Azione Pulla',
+                    icon: 'fa-shield-halved',
+                    iconColor: 'text-indigo-400'
+                };
+                state.nextNightStep = 'night_pulla';
+                state.screen = 'night_transition';
+                render();
+            } else {
+                advanceAfterPulla();
+            }
+        }
+
+        function advanceAfterPulla() {
+            const hasAliveSeer = state.players.some(p => p.role === 'seer' && p.alive);
+            if (hasAliveSeer) {
+                state.transitionInfo = {
+                    title: `Notte ${state.round} — Veggente`,
+                    subtitle: 'La visione notturna',
+                    instruction: 'Passa il dispositivo al Veggente per ispezionare un giocatore.',
+                    buttonText: 'Apri Azione Veggente',
+                    icon: 'fa-eye',
+                    iconColor: 'text-sky-400'
+                };
+                state.nextNightStep = 'night_seer';
+                state.screen = 'night_transition';
+                render();
+            } else {
+                resolveNight();
+            }
+        }
+
+        function resolveNight() {
+            const deaths = [];
+            const wolfTargetIds = Array.isArray(state.nightActions.wolfTargetIds) ? state.nightActions.wolfTargetIds : [];
+            const pullaTargetId = state.nightActions.pullaTargetId;
+            const pullaPlayers = state.players.filter(p => p.role === 'pulla' && p.alive);
+            const pullaKilledByWolves = state.pullaLinkedDeath && pullaPlayers.some(p => wolfTargetIds.includes(p.id));
+
+            for (const wolfTargetId of wolfTargetIds) {
+                if (!wolfTargetId) continue;
+                if (wolfTargetId === pullaTargetId && !pullaKilledByWolves) {
+                    const saved = state.players.find(p => p.id === wolfTargetId);
+                    addLog(`La Pulla ha salvato ${saved ? saved.name : 'un giocatore'} dall'attacco dei Lupi.`, 'Salvataggio');
+                } else {
+                    const cause = (wolfTargetId === pullaTargetId && pullaKilledByWolves)
+                        ? 'attacco dei Lupi (la Pulla è morta)'
+                        : 'attacco dei Lupi';
+                    killPlayerWithLove(wolfTargetId, cause, deaths);
+                }
+            }
+
+            if (pullaKilledByWolves && pullaTargetId) {
+                const protectedPlayer = state.players.find(p => p.id === pullaTargetId);
+                if (protectedPlayer && protectedPlayer.alive) {
+                    killPlayerWithLove(pullaTargetId, 'morte della Pulla che proteggeva', deaths);
+                }
+            }
+
+            // Opzione Pulla: se protegge un Lupo attaccato dal branco, diventa anche lei un Lupo
+            if (state.pullaTurnsWolfOnSave && pullaTargetId && !pullaKilledByWolves) {
+                const protectedPlayer = state.players.find(p => p.id === pullaTargetId);
+                const wasTargetedByWolves = wolfTargetIds.includes(pullaTargetId);
+                if (protectedPlayer && protectedPlayer.alive && protectedPlayer.role === 'wolf' && wasTargetedByWolves) {
+                    for (const pullaPlayer of pullaPlayers) {
+                        if (pullaPlayer.alive && pullaPlayer.role !== 'wolf') {
+                            pullaPlayer.role = 'wolf';
+                            addLog(`${pullaPlayer.name} (Pulla) ha salvato un Lupo ed è diventata un Lupo.`, 'Trasformazione');
+                            showToast(`${pullaPlayer.name} (Pulla) ha salvato un Lupo ed è diventata un Lupo!`, 4200);
+                        }
+                    }
+                }
+            }
+
+            state.lastPullaTargetId = pullaTargetId;
+            state.dawnDeaths = deaths;
+
+            const win = checkWinCondition(false);
+            if (win) {
+                state.winner = win;
+                state.screen = 'game_over';
+            } else {
+                state.screen = 'dawn';
+            }
+            render();
+        }
+
+        // Schermata 1: SETUP
+        function renderSetup() {
+            const allRoles = getAllRoles();
+            const count = state.names.length;
+            const specialTotal = getSpecialRolesTotal();
+            const overLimit = specialTotal > count;
+
+            const roleConfigItems = [
+                { id: 'wolf', label: 'Lupi/o', desc: 'Branco notturno' },
+                { id: 'villager', label: 'Contadino', desc: 'Voto del villaggio' },
+                { id: 'pulla', label: 'Pulla', desc: 'Protegge 1 bersaglio' },
+                { id: 'purpu', label: 'Purpu', desc: 'Vince se eliminato al rogo' },
+                { id: 'seer', label: 'Veggente', desc: 'Indaga 1 giocatore' },
+                { id: 'cupid', label: 'Cupido', desc: 'Crea 2 innamorati' },
+                { id: 'marmocchio', label: 'Marmocchio', desc: 'Ruolo del villaggio' }
+            ];
+
+            appContainer.innerHTML = `
+                <div class="space-y-6 animate-fade-in">
+                    <!-- Giocatori -->
+                    <section class="glass-card rounded-3xl p-5 sm:p-6 border border-gold-500/25">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="font-display text-xl font-bold text-gold-400">Giocatori (${count}/${MAX_PLAYERS})</h2>
+                                <p class="text-xs text-slate-400">Minimo ${MIN_PLAYERS}, massimo ${MAX_PLAYERS} giocatori. Salvati in locale.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-add-player" class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-gold-300 text-sm font-semibold flex items-center gap-1.5 ${count >= MAX_PLAYERS ? 'opacity-40 pointer-events-none' : ''}">
+                                    <i class="fa-solid fa-user-plus"></i> Aggiungi
+                                </button>
+                                <button type="button" id="btn-shuffle-names" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm" title="Mischia nomi">
+                                    <i class="fa-solid fa-shuffle"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${state.names.map((name, idx) => `
+                                <div class="flex items-center gap-2 bg-midnight-900/90 border border-slate-700/80 rounded-xl px-3 py-2">
+                                    <span class="text-xs font-mono text-slate-500 w-5">${idx + 1}.</span>
+                                    <input type="text" data-player-idx="${idx}" value="${escapeHtml(name)}" placeholder="Nome giocatore"
+                                        class="player-name-input flex-1 bg-transparent text-sm text-slate-100 focus:outline-none min-w-0">
+                                    <button type="button" data-remove-idx="${idx}" class="remove-player-btn text-slate-500 hover:text-rose-400 p-1 ${count <= MIN_PLAYERS ? 'hidden' : ''}" title="Rimuovi">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Composizione Ruoli -->
+                    <section class="glass-card rounded-3xl p-5 sm:p-6 border border-gold-500/25">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h2 class="font-display text-xl font-bold text-gold-400">Composizione Ruoli</h2>
+                                <p class="text-xs text-slate-400">Scegli quanti giocatori assegnare a ciascun ruolo (eventuali posti liberi diventano Contadini).</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            ${roleConfigItems.map(item => {
+                                const r = allRoles[item.id];
+                                const val = state.roleCounts[item.id] || 0;
+                                return `
+                                    <div class="p-3.5 rounded-2xl bg-midnight-900/80 border ${r.border} flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl ${r.bg} ${r.color} flex items-center justify-center shrink-0">
+                                                <i class="fa-solid ${r.icon}"></i>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="font-semibold text-sm text-slate-100 truncate">${item.label}</p>
+                                                <p class="text-[11px] text-slate-400 truncate">${item.desc}</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button type="button" data-role-dec="${item.id}" class="role-dec w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">-</button>
+                                            <span class="w-6 text-center text-sm font-bold text-gold-300">${val}</span>
+                                            <button type="button" data-role-inc="${item.id}" class="role-inc w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">+</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Impostazione attacco notturno dei Lupi -->
+                        <div class="mt-4 p-4 rounded-2xl bg-rose-950/25 border border-rose-500/35 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="font-semibold text-sm text-rose-300">
+                                    <i class="fa-solid fa-skull-crossbones mr-1.5"></i>Vittime dei Lupi a notte
+                                </p>
+                                <p class="text-xs text-slate-400">Scegli quante persone può uccidere il branco ogni notte (da 1 a 5).</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-wolf-kills-dec" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">-</button>
+                                <span id="wolf-kills-value" class="w-7 text-center text-base font-bold text-rose-300">${state.wolfKillsPerNight}</span>
+                                <button type="button" id="btn-wolf-kills-inc" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Impostazione legame mortale della Pulla -->
+                        <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="font-semibold text-sm text-indigo-300">
+                                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Morte collegata della Pulla
+                                </p>
+                                <p class="text-xs text-slate-400">Se la Pulla viene uccisa dai Lupi, muore anche la persona che stava proteggendo.</p>
+                            </div>
+                            <button type="button" id="btn-pulla-linked-death" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.pullaLinkedDeath ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.pullaLinkedDeath ? 'Attiva' : 'Disattivata'}
+                            </button>
+                        </div>
+
+                        <!-- Impostazione trasformazione Pulla in Lupo -->
+                        <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="font-semibold text-sm text-indigo-300">
+                                    <i class="fa-solid fa-wolf-pack-battalion mr-1.5"></i>Pulla diventa Lupo se salva un Lupo
+                                </p>
+                                <p class="text-xs text-slate-400">Se la Pulla protegge un Lupo dall'attacco del branco, si trasforma anche lei in un Lupo.</p>
+                            </div>
+                            <button type="button" id="btn-pulla-turns-wolf" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.pullaTurnsWolfOnSave ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.pullaTurnsWolfOnSave ? 'Attiva' : 'Disattiva'}
+                            </button>
+                        </div>
+
+                        <!-- Impostazione Pulla senza limiti di ripetizione / autoprotezione -->
+                        <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="font-semibold text-sm text-indigo-300">
+                                    <i class="fa-solid fa-infinity mr-1.5"></i>Pulla senza limiti
+                                </p>
+                                <p class="text-xs text-slate-400">Permette alla Pulla di salvare sempre le stesse persone notti di fila, inclusa se stessa.</p>
+                            </div>
+                            <button type="button" id="btn-pulla-no-limit" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.pullaNoLimitRepeat ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.pullaNoLimitRepeat ? 'Attiva' : 'Disattiva'}
+                            </button>
+                        </div>
+
+                        <!-- Ruoli Personalizzati -->
+                        <div class="mt-6 pt-5 border-t border-slate-700/70">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <h3 class="font-display text-base font-bold text-violet-300">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Ruoli Personalizzati
+                                </h3>
+                            </div>
+
+                            ${state.customRoles.length > 0 ? `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                                    ${state.customRoles.map(cr => {
+                                        const cVal = state.customRoleCounts[cr.id] || 0;
+                                        return `
+                                            <div class="p-3 rounded-xl bg-violet-950/30 border border-violet-500/35 flex items-center justify-between gap-2">
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-semibold text-violet-200 truncate">${escapeHtml(cr.name)}</p>
+                                                    <p class="text-[11px] text-slate-400 truncate">${escapeHtml(cr.description || 'Ruolo custom')}</p>
+                                                </div>
+                                                <div class="flex items-center gap-1.5 shrink-0">
+                                                    <button type="button" data-custom-dec="${cr.id}" class="custom-dec w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">-</button>
+                                                    <span class="w-5 text-center text-sm font-bold text-violet-300">${cVal}</span>
+                                                    <button type="button" data-custom-inc="${cr.id}" class="custom-inc w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">+</button>
+                                                    <button type="button" data-custom-del="${cr.id}" class="custom-del text-slate-400 hover:text-rose-400 p-1" title="Elimina ruolo">
+                                                        <i class="fa-solid fa-trash text-xs"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+
+                            <!-- Form creazione ruolo -->
+                            <div class="p-4 rounded-2xl bg-midnight-950/70 border border-slate-700/80 space-y-3">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Crea un nuovo ruolo</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <input type="text" id="new-role-name" placeholder="Nome ruolo (es. Guardiano)"
+                                        class="px-3 py-2.5 rounded-xl bg-midnight-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-gold-400">
+                                    <select id="new-role-team" class="px-3 py-2.5 rounded-xl bg-midnight-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-gold-400">
+                                        <option value="village">Fazione: Villaggio</option>
+                                        <option value="wolves">Fazione: Branco</option>
+                                        <option value="solo">Fazione: Solitario</option>
+                                    </select>
+                                    <button type="button" id="btn-create-role" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+                                        <i class="fa-solid fa-plus"></i> Salva Ruolo
+                                    </button>
+                                </div>
+                                <input type="text" id="new-role-desc" placeholder="Descrizione / potere del ruolo (opzionale)"
+                                    class="w-full px-3 py-2 rounded-xl bg-midnight-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-gold-400">
+                            </div>
+                        </div>
+                    </section>
+
+                    <button type="button" id="btn-start-game" class="w-full py-4 rounded-2xl gold-btn font-display font-black text-base sm:text-lg uppercase tracking-wider ${overLimit ? 'opacity-50 pointer-events-none' : ''}">
+                        Avvia Partita e Distribuisci i Ruoli
+                    </button>
+                </div>
+            `;
+
+            // Eventi setup
+            document.querySelectorAll('.player-name-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const i = Number(e.target.dataset.playerIdx);
+                    state.names[i] = e.target.value;
+                    saveNames();
+                });
+            });
+
+            document.querySelectorAll('.remove-player-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = Number(btn.dataset.removeIdx);
+                    if (state.names.length > MIN_PLAYERS) {
+                        state.names.splice(i, 1);
+                        saveNames();
+                        render();
+                    }
+                });
+            });
+
+            document.getElementById('btn-add-player').addEventListener('click', () => {
+                if (state.names.length < MAX_PLAYERS) {
+                    state.names.push(`Giocatore ${state.names.length + 1}`);
+                    saveNames();
+                    render();
+                }
+            });
+
+            document.getElementById('btn-shuffle-names').addEventListener('click', () => {
+                for (let i = state.names.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [state.names[i], state.names[j]] = [state.names[j], state.names[i]];
+                }
+                saveNames();
+                render();
+            });
+
+            document.getElementById('btn-wolf-kills-dec').addEventListener('click', () => {
+                state.wolfKillsPerNight = Math.max(1, (state.wolfKillsPerNight || 1) - 1);
+                render();
+            });
+
+            document.getElementById('btn-wolf-kills-inc').addEventListener('click', () => {
+                state.wolfKillsPerNight = Math.min(5, (state.wolfKillsPerNight || 1) + 1);
+                render();
+            });
+
+            document.getElementById('btn-pulla-linked-death').addEventListener('click', () => {
+                state.pullaLinkedDeath = !state.pullaLinkedDeath;
+                render();
+            });
+
+            document.getElementById('btn-pulla-turns-wolf').addEventListener('click', () => {
+                state.pullaTurnsWolfOnSave = !state.pullaTurnsWolfOnSave;
+                render();
+            });
+
+            document.getElementById('btn-pulla-no-limit').addEventListener('click', () => {
+                state.pullaNoLimitRepeat = !state.pullaNoLimitRepeat;
+                render();
+            });
+
+            document.querySelectorAll('.role-dec').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.roleDec;
+                    state.roleCounts[id] = Math.max(0, (state.roleCounts[id] || 0) - 1);
+                    render();
+                });
+            });
+
+            document.querySelectorAll('.role-inc').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.roleInc;
+                    if (getSpecialRolesTotal() >= state.names.length) {
+                        showToast('Raggiunto il numero massimo di giocatori.');
+                        return;
+                    }
+                    state.roleCounts[id] = (state.roleCounts[id] || 0) + 1;
+                    render();
+                });
+            });
+
+            document.querySelectorAll('.custom-dec').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.customDec;
+                    state.customRoleCounts[id] = Math.max(0, (state.customRoleCounts[id] || 0) - 1);
+                    render();
+                });
+            });
+
+            document.querySelectorAll('.custom-inc').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.customInc;
+                    if (getSpecialRolesTotal() >= state.names.length) {
+                        showToast('Raggiunto il numero massimo di giocatori.');
+                        return;
+                    }
+                    state.customRoleCounts[id] = (state.customRoleCounts[id] || 0) + 1;
+                    render();
+                });
+            });
+
+            document.querySelectorAll('.custom-del').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.customDel;
+                    state.customRoles = state.customRoles.filter(r => r.id !== id);
+                    delete state.customRoleCounts[id];
+                    saveCustomRoles(state.customRoles);
+                    render();
+                });
+            });
+
+            document.getElementById('btn-create-role').addEventListener('click', () => {
+                const nameInput = document.getElementById('new-role-name');
+                const teamSelect = document.getElementById('new-role-team');
+                const descInput = document.getElementById('new-role-desc');
+                const name = (nameInput.value || '').trim();
+                if (!name) {
+                    showToast('Inserisci un nome per il nuovo ruolo.');
+                    return;
+                }
+                const id = 'custom_' + Date.now().toString(36);
+                const newRole = {
+                    id,
+                    name,
+                    team: teamSelect.value || 'village',
+                    description: (descInput.value || '').trim() || 'Ruolo personalizzato creato dal gruppo.',
+                    icon: 'fa-wand-sparkles'
+                };
+                state.customRoles.push(newRole);
+                state.customRoleCounts[id] = 1;
+                saveCustomRoles(state.customRoles);
+                showToast(`Ruolo "${name}" creato!`);
+                render();
+            });
+
+            document.getElementById('btn-start-game').addEventListener('click', startGame);
+        }
+
+        // Schermata 2: PASSA DISPOSITIVO PER RUOLO
+        function renderRolePass() {
+            const player = state.players[state.roleRevealIndex];
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-8 text-center animate-slide-up max-w-md mx-auto w-full border border-gold-500/35">
+                    <p class="text-xs uppercase tracking-widest text-slate-400 mb-2">Giocatore ${state.roleRevealIndex + 1} di ${state.players.length}</p>
+                    <div class="w-20 h-20 rounded-full bg-gold-500/15 border border-gold-500/40 flex items-center justify-center mx-auto my-5 text-gold-400 text-3xl">
+                        <i class="fa-solid fa-user-secret"></i>
+                    </div>
+                    <h2 class="font-display text-3xl font-bold text-gold-400 mb-2">${escapeHtml(player.name)}</h2>
+                    <p class="text-sm text-slate-300 mb-8">Assicurati che nessun altro stia guardando lo schermo, poi tocca per scoprire il tuo ruolo.</p>
+                    <button type="button" id="btn-reveal-role" class="w-full py-4 rounded-2xl gold-btn font-display font-bold text-base uppercase tracking-wider">
+                        Mostra il mio Ruolo
+                    </button>
+                </div>
+            `;
+            document.getElementById('btn-reveal-role').addEventListener('click', () => {
+                state.screen = 'role_reveal';
+                render();
+            });
+        }
+
+        // Schermata 3: RIVELA RUOLO
+        function renderRoleReveal() {
+            const roles = getAllRoles();
+            const player = state.players[state.roleRevealIndex];
+            const role = roles[player.role] || BASE_ROLES.villager;
+            const isLast = state.roleRevealIndex >= state.players.length - 1;
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-8 text-center animate-slide-up max-w-md mx-auto w-full border ${role.border}">
+                    <p class="text-xs uppercase tracking-widest text-slate-400 mb-1">Identità di ${escapeHtml(player.name)}</p>
+                    <div class="w-20 h-20 rounded-2xl ${role.bg} ${role.color} border ${role.border} flex items-center justify-center mx-auto my-5 text-4xl shadow-lg">
+                        <i class="fa-solid ${role.icon}"></i>
+                    </div>
+                    <h2 class="font-display text-3xl font-black ${role.color} mb-1">${escapeHtml(role.name)}</h2>
+                    <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 mb-4">${role.teamLabel}</span>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-7">${escapeHtml(role.description)}</p>
+                    <button type="button" id="btn-next-role" class="w-full py-4 rounded-2xl gold-btn font-display font-bold text-base uppercase tracking-wider">
+                        ${isLast ? 'Scende la Notte' : 'Nascondi e Passa'}
+                    </button>
+                </div>
+            `;
+            document.getElementById('btn-next-role').addEventListener('click', () => {
+                if (!isLast) {
+                    state.roleRevealIndex++;
+                    state.screen = 'role_pass';
+                    render();
+                } else {
+                    startNightPhase();
+                }
+            });
+        }
+
+        // Schermata 4: TRANSIZIONE NOTTURNA
+        function renderNightTransition() {
+            const info = state.transitionInfo || {
+                title: `Notte ${state.round}`,
+                subtitle: 'Tutti chiudono gli occhi',
+                instruction: 'Passa il dispositivo.',
+                buttonText: 'Continua',
+                icon: 'fa-moon',
+                iconColor: 'text-gold-400'
+            };
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-8 text-center animate-fade-in max-w-md mx-auto w-full border border-gold-500/30">
+                    <div class="w-20 h-20 rounded-full bg-midnight-900 border-2 border-gold-500/40 flex items-center justify-center mx-auto mb-6 ${info.iconColor} text-3xl">
+                        <i class="fa-solid ${info.icon}"></i>
+                    </div>
+                    <p class="text-xs uppercase tracking-widest text-slate-400 mb-1">${info.subtitle}</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-gold-400 mb-4">${info.title}</h2>
+                    <p class="text-sm text-slate-300 mb-8">${info.instruction}</p>
+                    <button type="button" id="btn-night-continue" class="w-full py-4 rounded-2xl gold-btn font-display font-bold text-base uppercase tracking-wider">
+                        ${info.buttonText}
+                    </button>
+                </div>
+            `;
+            document.getElementById('btn-night-continue').addEventListener('click', () => {
+                state.screen = state.nextNightStep || 'night_wolves';
+                render();
+            });
+        }
+
+        // Azione Notte 1: Cupido
+        function renderNightCupid() {
+            let selected = [];
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-pink-500/40 animate-slide-up">
+                    <h2 class="font-display text-2xl font-bold text-pink-400 mb-1">Cupido</h2>
+                    <p class="text-sm text-slate-300 mb-5">Scegli <strong>2 giocatori</strong> da unire con il legame d’amore.</p>
+                    <div class="grid grid-cols-2 gap-2.5 mb-6">
+                        ${state.players.map(p => `
+                            <button type="button" data-lover-id="${p.id}" class="lover-btn p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 hover:border-pink-400 transition">
+                                ${escapeHtml(p.name)}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" id="btn-confirm-lovers" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">
+                        Conferma Innamorati (0/2)
+                    </button>
+                </div>
+            `;
+
+            const confirmBtn = document.getElementById('btn-confirm-lovers');
+            document.querySelectorAll('.lover-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.dataset.loverId);
+                    if (selected.includes(id)) {
+                        selected = selected.filter(x => x !== id);
+                        btn.classList.remove('border-pink-400', 'bg-pink-950/60', 'text-pink-200');
+                    } else if (selected.length < 2) {
+                        selected.push(id);
+                        btn.classList.add('border-pink-400', 'bg-pink-950/60', 'text-pink-200');
+                    }
+                    confirmBtn.textContent = `Conferma Innamorati (${selected.length}/2)`;
+                    if (selected.length === 2) {
+                        confirmBtn.classList.remove('opacity-50', 'pointer-events-none');
+                    } else {
+                        confirmBtn.classList.add('opacity-50', 'pointer-events-none');
+                    }
+                });
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                if (selected.length !== 2) return;
+                state.lovers = selected;
+                const p1 = state.players.find(p => p.id === selected[0]);
+                const p2 = state.players.find(p => p.id === selected[1]);
+                addLog(`Cupido ha unito ${p1.name} e ${p2.name}.`, 'Amore');
+                advanceAfterCupid();
+                render();
+            });
+        }
+
+        // Azione Notte 1: Marmocchio (scelta singola all'inizio della partita)
+        function renderNightMarmocchio() {
+            const marmocchio = state.players.find(
+                p => p.role === 'marmocchio' && p.alive && !state.marmocchioTargets[p.id]
+            );
+            if (!marmocchio) {
+                queueWolvesStep();
+                render();
+                return;
+            }
+
+            const candidates = state.players.filter(p => p.id !== marmocchio.id);
+            let chosenId = null;
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-cyan-500/40 animate-slide-up">
+                    <h2 class="font-display text-2xl font-bold text-cyan-300 mb-1">Marmocchio — ${escapeHtml(marmocchio.name)}</h2>
+                    <p class="text-sm text-slate-300 mb-5">Scegli <strong>una sola persona</strong> all’inizio della partita: se quella persona muore, prenderai il suo ruolo.</p>
+                    <div class="grid grid-cols-2 gap-2.5 mb-6">
+                        ${candidates.map(p => `
+                            <button type="button" data-marm-id="${p.id}" class="marm-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 hover:border-cyan-400 transition">
+                                ${escapeHtml(p.name)}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" id="btn-confirm-marmocchio" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">
+                        Conferma Scelta
+                    </button>
+                </div>
+            `;
+
+            const btnConfirm = document.getElementById('btn-confirm-marmocchio');
+            document.querySelectorAll('.marm-target').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.marm-target').forEach(b => b.classList.remove('border-cyan-400', 'bg-cyan-950/60', 'text-cyan-200'));
+                    btn.classList.add('border-cyan-400', 'bg-cyan-950/60', 'text-cyan-200');
+                    chosenId = Number(btn.dataset.marmId);
+                    btnConfirm.classList.remove('opacity-50', 'pointer-events-none');
+                });
+            });
+
+            btnConfirm.addEventListener('click', () => {
+                if (!chosenId) return;
+                state.marmocchioTargets[marmocchio.id] = chosenId;
+                const target = state.players.find(p => p.id === chosenId);
+                addLog(`Il Marmocchio (${marmocchio.name}) ha scelto ${target ? target.name : 'un giocatore'} per la prima notte.`, 'Marmocchio');
+                queueWolvesStep();
+                render();
+            });
+        }
+
+        // Azione Notte: Lupi/o
+        function renderNightWolves() {
+            const alive = getAlivePlayers();
+            const maxTargets = Math.max(1, Math.min(5, Number(state.wolfKillsPerNight) || 1, alive.length));
+            let selected = [];
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-rose-500/40 animate-slide-up">
+                    <h2 class="font-display text-2xl font-bold text-rose-400 mb-1">Lupi/o</h2>
+                    <p class="text-sm text-slate-300 mb-5">Scegli fino a <strong>${maxTargets}</strong> ${maxTargets === 1 ? 'persona' : 'persone'} da sbranare questa notte.</p>
+                    <div class="grid grid-cols-2 gap-2.5 mb-6">
+                        ${alive.map(p => `
+                            <button type="button" data-target-id="${p.id}" class="wolf-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 hover:border-rose-400 transition ${p.role === 'wolf' ? 'opacity-65' : ''}">
+                                ${escapeHtml(p.name)}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" id="btn-confirm-wolf" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">
+                        Conferma Vittime (0/${maxTargets})
+                    </button>
+                </div>
+            `;
+
+            const btnConfirm = document.getElementById('btn-confirm-wolf');
+            document.querySelectorAll('.wolf-target').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.dataset.targetId);
+                    if (selected.includes(id)) {
+                        selected = selected.filter(x => x !== id);
+                        btn.classList.remove('border-rose-400', 'bg-rose-950/60', 'text-rose-200');
+                    } else if (selected.length < maxTargets) {
+                        selected.push(id);
+                        btn.classList.add('border-rose-400', 'bg-rose-950/60', 'text-rose-200');
+                    } else {
+                        showToast(`Puoi selezionare al massimo ${maxTargets} ${maxTargets === 1 ? 'vittima' : 'vittime'}.`);
+                    }
+
+                    btnConfirm.textContent = `Conferma Vittime (${selected.length}/${maxTargets})`;
+                    if (selected.length > 0) {
+                        btnConfirm.classList.remove('opacity-50', 'pointer-events-none');
+                    } else {
+                        btnConfirm.classList.add('opacity-50', 'pointer-events-none');
+                    }
+                });
+            });
+
+            btnConfirm.addEventListener('click', () => {
+                if (selected.length === 0) return;
+                state.nightActions.wolfTargetIds = [...selected];
+                const names = selected
+                    .map(id => state.players.find(p => p.id === id)?.name)
+                    .filter(Boolean);
+                addLog(`I Lupi hanno scelto: ${names.join(', ')}.`, 'Notte');
+                advanceAfterWolves();
+            });
+        }
+
+        // Azione Notte: Pulla
+        function renderNightPulla() {
+            const alive = getAlivePlayers();
+            let chosen = null;
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-indigo-500/40 animate-slide-up">
+                    <h2 class="font-display text-2xl font-bold text-indigo-400 mb-1">Pulla</h2>
+                    <p class="text-sm text-slate-300 mb-5">Scegli un giocatore da proteggere dall’attacco dei Lupi${state.pullaNoLimitRepeat ? ' (anche te stessa o la stessa persona di ieri)' : ''}.</p>
+                    <div class="grid grid-cols-2 gap-2.5 mb-6">
+                        ${alive.map(p => {
+                            const blocked = !state.pullaNoLimitRepeat && p.id === state.lastPullaTargetId;
+                            return `
+                                <button type="button" data-pulla-id="${p.id}" ${blocked ? 'disabled' : ''} class="pulla-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 transition ${blocked ? 'opacity-35 cursor-not-allowed' : 'hover:border-indigo-400'}">
+                                    ${escapeHtml(p.name)} ${blocked ? '<span class="block text-[10px] text-slate-400">Già protetto</span>' : ''}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    <button type="button" id="btn-confirm-pulla" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">
+                        Conferma Protezione
+                    </button>
+                </div>
+            `;
+
+            const btnConfirm = document.getElementById('btn-confirm-pulla');
+            document.querySelectorAll('.pulla-target:not([disabled])').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.pulla-target').forEach(b => b.classList.remove('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200'));
+                    btn.classList.add('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200');
+                    chosen = Number(btn.dataset.pullaId);
+                    btnConfirm.classList.remove('opacity-50', 'pointer-events-none');
+                });
+            });
+
+            btnConfirm.addEventListener('click', () => {
+                if (!chosen) return;
+                state.nightActions.pullaTargetId = chosen;
+                const target = state.players.find(p => p.id === chosen);
+                addLog(`La Pulla ha protetto ${target ? target.name : 'un giocatore'}.`, 'Notte');
+                advanceAfterPulla();
+            });
+        }
+
+        // Azione Notte: Veggente
+        function renderNightSeer() {
+            const alive = getAlivePlayers().filter(p => p.role !== 'seer');
+            const roles = getAllRoles();
+            let pendingTargetId = null;
+            let hasInspected = false;
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-sky-500/40 animate-slide-up">
+                    <h2 class="font-display text-2xl font-bold text-sky-400 mb-1">Veggente</h2>
+                    <p class="text-sm text-slate-300 mb-5">Scegli un giocatore per scoprirne la fazione.</p>
+                    <div id="seer-confirm-box" class="hidden mb-5 p-4 rounded-2xl bg-slate-900/90 border border-sky-500/40 text-center space-y-3">
+                        <p id="seer-confirm-text" class="text-sm font-medium text-slate-200"></p>
+                        <div class="flex items-center justify-center gap-2.5">
+                            <button type="button" id="btn-confirm-seer" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">
+                                Conferma
+                            </button>
+                            <button type="button" id="btn-cancel-seer" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
+                                Annulla
+                            </button>
+                        </div>
+                    </div>
+                    <div id="seer-result-box" class="hidden mb-5 p-4 rounded-2xl bg-sky-950/60 border border-sky-400/40 text-center"></div>
+                    <div class="grid grid-cols-2 gap-2.5 mb-6">
+                        ${alive.map(p => `
+                            <button type="button" data-seer-id="${p.id}" class="seer-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 hover:border-sky-400 transition">
+                                ${escapeHtml(p.name)}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" id="btn-finish-seer" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">
+                        Chiudi Occhi e Vai all’Alba
+                    </button>
+                </div>
+            `;
+
+            const confirmBox = document.getElementById('seer-confirm-box');
+            const confirmText = document.getElementById('seer-confirm-text');
+            const confirmBtn = document.getElementById('btn-confirm-seer');
+            const cancelBtn = document.getElementById('btn-cancel-seer');
+            const box = document.getElementById('seer-result-box');
+            const finishBtn = document.getElementById('btn-finish-seer');
+
+            document.querySelectorAll('.seer-target').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (hasInspected) return;
+                    const id = Number(btn.dataset.seerId);
+                    const target = state.players.find(p => p.id === id);
+                    if (!target) return;
+
+                    pendingTargetId = id;
+                    document.querySelectorAll('.seer-target').forEach(b => b.classList.remove('border-sky-400', 'bg-sky-950/50'));
+                    btn.classList.add('border-sky-400', 'bg-sky-950/50');
+
+                    confirmText.textContent = `Sei sicuro di voler vedere l'identità di ${target.name}?`;
+                    confirmBox.classList.remove('hidden');
+                });
+            });
+
+            cancelBtn.addEventListener('click', () => {
+                if (hasInspected) return;
+                pendingTargetId = null;
+                confirmBox.classList.add('hidden');
+                document.querySelectorAll('.seer-target').forEach(b => b.classList.remove('border-sky-400', 'bg-sky-950/50'));
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                if (hasInspected || !pendingTargetId) return;
+                const target = state.players.find(p => p.id === pendingTargetId);
+                if (!target) return;
+
+                hasInspected = true;
+                confirmBox.classList.add('hidden');
+
+                const r = roles[target.role] || BASE_ROLES.villager;
+                const isWolf = r.team === 'wolves';
+                box.classList.remove('hidden');
+                box.innerHTML = `
+                    <p class="text-xs uppercase tracking-wider text-slate-400">Visione su ${escapeHtml(target.name)}</p>
+                    <p class="font-display text-xl font-bold mt-1 ${isWolf ? 'text-rose-400' : 'text-emerald-400'}">
+                        ${isWolf ? 'Fa parte del BRANCO (Lupi/o)' : `Fazione: ${r.teamLabel}`}
+                    </p>
+                `;
+
+                document.querySelectorAll('.seer-target').forEach(b => {
+                    b.disabled = true;
+                    b.classList.add('opacity-50', 'cursor-not-allowed');
+                });
+
+                state.nightActions.seerTargetId = target.id;
+                state.nightActions.seerResult = isWolf ? 'wolves' : r.team;
+                addLog(`Il Veggente ha ispezionato ${target.name}.`, 'Visione');
+                finishBtn.classList.remove('opacity-50', 'pointer-events-none');
+            });
+
+            finishBtn.addEventListener('click', () => resolveNight());
+        }
+
+        // Schermata 5: ALBA
+        function renderDawn() {
+            const deaths = state.dawnDeaths || [];
+            const currentMinutes = Math.max(1, Math.min(5, Math.round((state.timerSeconds || 180) / 60)));
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-gold-500/35 text-center animate-fade-in">
+                    <div class="w-16 h-16 rounded-full bg-gold-500/15 border border-gold-500/40 flex items-center justify-center mx-auto mb-4 text-gold-400 text-2xl">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+                    <h2 class="font-display text-3xl font-bold text-gold-400 mb-2">Alba ${state.round}</h2>
+                    ${deaths.length === 0 ? `
+                        <p class="text-slate-200 my-6">Nessuno è morto durante la notte. Il borgo si sveglia al sicuro!</p>
+                    ` : `
+                        <div class="space-y-2.5 my-6 text-left">
+                            ${deaths.map(d => `
+                                <div class="p-3.5 rounded-2xl bg-rose-950/50 border border-rose-500/40 flex items-center justify-between">
+                                    <span class="font-semibold text-rose-200">${escapeHtml(d.player.name)}</span>
+                                    <span class="text-xs text-rose-300">${escapeHtml(d.cause)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+
+                    <!-- Selezione durata discussione (1 - 5 minuti) -->
+                    <div class="mb-6 p-4 rounded-2xl bg-midnight-900/90 border border-slate-700/80">
+                        <p class="text-xs uppercase tracking-wider text-slate-400 mb-2.5">Durata discussione (1–5 min)</p>
+                        <div class="grid grid-cols-5 gap-2">
+                            ${[1, 2, 3, 4, 5].map(min => `
+                                <button type="button" data-dawn-minutes="${min}" class="dawn-timer-btn py-2 rounded-xl text-sm font-bold border transition ${currentMinutes === min ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-slate-800 border-slate-700 text-slate-300 hover:border-gold-500/50'}">
+                                    ${min}m
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-to-vote" class="w-full py-4 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider">
+                        Apri Discussione e Rogo
+                    </button>
+                </div>
+            `;
+
+            document.querySelectorAll('.dawn-timer-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const min = Number(btn.dataset.dawnMinutes) || 3;
+                    state.timerSeconds = min * 60;
+                    renderDawn();
+                });
+            });
+
+            document.getElementById('btn-to-vote').addEventListener('click', () => {
+                if (!state.timerSeconds || state.timerSeconds < 60) {
+                    state.timerSeconds = 180;
+                }
+                state.screen = 'day_vote';
+                render();
+            });
+        }
+
+        // Schermata 6: GIORNO E VOTAZIONE AL ROGO
+        function renderDayVote() {
+            const alive = getAlivePlayers();
+            let selectedId = null;
+
+            appContainer.innerHTML = `
+                <div class="space-y-5 animate-fade-in">
+                    <div class="glass-card rounded-3xl p-5 sm:p-6 border border-gold-500/30 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display text-2xl font-bold text-gold-400">Giorno ${state.round} — Rogo</h2>
+                            <p class="text-xs text-slate-400">Discutete e scegliete chi eliminare al rogo.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="timer-display" class="px-4 py-2 rounded-xl bg-midnight-900 border border-gold-500/40 font-mono text-lg font-bold text-gold-300">
+                                ${formatTime(state.timerSeconds)}
+                            </span>
+                            <button type="button" id="btn-timer-toggle" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">
+                                ${state.timerRunning ? 'Pausa' : 'Avvia'}
+                            </button>
+                            <div class="flex items-center gap-1 pl-1">
+                                ${[1, 2, 3, 4, 5].map(min => `
+                                    <button type="button" data-day-minutes="${min}" class="day-timer-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-gold-300" title="Imposta ${min} minuti">
+                                        ${min}m
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-700/80">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5">
+                            ${alive.map(p => `
+                                <button type="button" data-vote-id="${p.id}" class="vote-card p-3.5 rounded-2xl bg-midnight-900 border border-slate-700 text-sm font-semibold text-slate-100 hover:border-amber-400 transition">
+                                    ${escapeHtml(p.name)}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button type="button" id="btn-execute-vote" class="flex-1 py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">
+                                Manda al Rogo
+                            </button>
+                            <button type="button" id="btn-skip-vote" class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-slate-200">
+                                Nessun Rogo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const timerDisplay = document.getElementById('timer-display');
+            const toggleBtn = document.getElementById('btn-timer-toggle');
+            const executeBtn = document.getElementById('btn-execute-vote');
+
+            document.querySelectorAll('.vote-card').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.vote-card').forEach(b => {
+                        b.classList.remove('border-amber-400', 'bg-amber-950/50', 'text-amber-200');
+                    });
+                    btn.classList.add('border-amber-400', 'bg-amber-950/50', 'text-amber-200');
+                    selectedId = Number(btn.dataset.voteId);
+                    if (executeBtn) {
+                        executeBtn.classList.remove('opacity-50', 'pointer-events-none');
+                    }
+                });
+            });
+
+            toggleBtn.addEventListener('click', () => {
+                if (state.timerRunning) {
+                    stopTimer();
+                    toggleBtn.textContent = 'Avvia';
+                } else {
+                    state.timerRunning = true;
+                    toggleBtn.textContent = 'Pausa';
+                    timerInterval = setInterval(() => {
+                        if (state.timerSeconds > 0) {
+                            state.timerSeconds--;
+                            if (timerDisplay) timerDisplay.textContent = formatTime(state.timerSeconds);
+                        } else {
+                            stopTimer();
+                            showToast('Tempo di discussione terminato!');
+                        }
+                    }, 1000);
+                }
+            });
+
+            document.querySelectorAll('.day-timer-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const min = Number(btn.dataset.dayMinutes) || 3;
+                    stopTimer();
+                    state.timerSeconds = min * 60;
+                    if (timerDisplay) timerDisplay.textContent = formatTime(state.timerSeconds);
+                    if (toggleBtn) toggleBtn.textContent = 'Avvia';
+                    showToast(`Timer impostato a ${min} ${min === 1 ? 'minuto' : 'minuti'}.`);
+                });
+            });
+
+            executeBtn.addEventListener('click', () => {
+                if (!selectedId) return;
+                stopTimer();
+                const player = state.players.find(p => p.id === selectedId);
+                if (!player) return;
+
+                const isPurpu = player.role === 'purpu';
+                const deaths = [];
+                killPlayerWithLove(player.id, 'rogo del villaggio', deaths);
+
+                const win = checkWinCondition(isPurpu);
+                if (win) {
+                    state.winner = win;
+                    state.screen = 'game_over';
+                    render();
+                } else {
+                    state.round++;
+                    startNightPhase();
+                }
+            });
+
+            document.getElementById('btn-skip-vote').addEventListener('click', () => {
+                stopTimer();
+                addLog('Il villaggio ha deciso di non mandare nessuno al rogo.', 'Rogo');
+                state.round++;
+                startNightPhase();
+            });
+        }
+
+        // Schermata 7: FINE PARTITA
+        function renderGameOver() {
+            stopTimer();
+            const roles = getAllRoles();
+            const win = state.winner || { title: 'Partita Conclusa', subtitle: '', playerIds: [] };
+
+            appContainer.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 border border-gold-500/45 text-center animate-slide-up">
+                    <div class="w-20 h-20 rounded-full bg-gold-500/20 border border-gold-500/50 flex items-center justify-center mx-auto mb-4 text-gold-400 text-3xl">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-black text-gold-400 mb-2">${escapeHtml(win.title)}</h2>
+                    <p class="text-sm text-slate-300 mb-6">${escapeHtml(win.subtitle)}</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left mb-7">
+                        ${state.players.map(p => {
+                            const r = roles[p.role] || BASE_ROLES.villager;
+                            const isWinner = win.playerIds.includes(p.id);
+                            const isLover = state.lovers.includes(p.id);
+                            return `
+                                <div class="p-3 rounded-2xl bg-midnight-900/90 border ${isWinner ? 'border-gold-400/60' : 'border-slate-700/70'} flex items-center justify-between gap-2">
+                                    <div>
+                                        <p class="font-semibold text-sm text-slate-100">
+                                            ${escapeHtml(p.name)}
+                                            ${isLover ? '<i class="fa-solid fa-heart text-pink-400 ml-1 text-xs"></i>' : ''}
+                                        </p>
+                                        <p class="text-xs ${r.color}">${escapeHtml(r.name)}</p>
+                                    </div>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full ${p.alive ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">
+                                        ${p.alive ? 'Vivo' : 'Eliminato'}
+                                    </span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <button type="button" id="btn-play-again" class="w-full py-4 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider">
+                        Nuova Partita
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('btn-play-again').addEventListener('click', () => {
+                state.screen = 'setup';
+                render();
+            });
+        }
+
+        // Router principale
+        function render() {
+            updatePhaseBadge();
+
+            if (state.screen.startsWith('night')) {
+                creepyAudio.setMode('night');
+                creepyAudio.start();
+            } else if (state.screen === 'day_vote') {
+                creepyAudio.setMode('vote');
+                creepyAudio.start();
+            } else if (state.screen === 'dawn') {
+                creepyAudio.setMode('day');
+                creepyAudio.playSting('dawn');
+                creepyAudio.start();
+            } else if (state.screen === 'game_over') {
+                creepyAudio.setMode('vote');
+                creepyAudio.playSting('wolf');
+            }
+
+            switch (state.screen) {
+                case 'setup': renderSetup(); break;
+                case 'role_pass': renderRolePass(); break;
+                case 'role_reveal': renderRoleReveal(); break;
+                case 'night_transition': renderNightTransition(); break;
+                case 'night_cupid': renderNightCupid(); break;
+                case 'night_marmocchio': renderNightMarmocchio(); break;
+                case 'night_wolves': renderNightWolves(); break;
+                case 'night_pulla': renderNightPulla(); break;
+                case 'night_seer': renderNightSeer(); break;
+                case 'dawn': renderDawn(); break;
+                case 'day_vote': renderDayVote(); break;
+                case 'game_over': renderGameOver(); break;
+                default: renderSetup(); break;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Diario modal
+        const logModal = document.getElementById('log-modal');
+        document.getElementById('btn-open-log').addEventListener('click', () => {
+            const box = document.getElementById('log-content');
+            if (state.log.length === 0) {
+                box.innerHTML = '<p class="text-slate-400 text-center py-6">Nessun evento registrato ancora.</p>';
+            } else {
+                const isGameOver = state.screen === 'game_over';
+                box.innerHTML = state.log.map(entry => {
+                    const cleanText = isGameOver
+                        ? entry.text
+                        : entry.text.replace(/\s*\([^)]*\)/g, '');
+                    return `
+                        <div class="p-3 rounded-xl bg-midnight-900 border border-slate-700/80">
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                                <span class="font-semibold text-gold-300">Turno ${entry.round} • ${escapeHtml(entry.tag)}</span>
+                                <span>${entry.time}</span>
+                            </div>
+                            <p class="text-slate-200 text-xs">${escapeHtml(cleanText)}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+            logModal.classList.remove('hidden');
+            logModal.classList.add('flex');
+        });
+
+        document.getElementById('btn-close-log').addEventListener('click', () => {
+            logModal.classList.add('hidden');
+            logModal.classList.remove('flex');
+        });
+
+        document.getElementById('btn-home').addEventListener('click', () => {
+            stopTimer();
+            state.screen = 'setup';
+            render();
+        });
+
+        document.getElementById('btn-toggle-audio').addEventListener('click', () => {
+            creepyAudio.toggle();
+            showToast(creepyAudio.enabled ? 'Canzoncine creepy attivate' : 'Audio disattivato');
+        });
+
+        // Protezione anti-schermata bianca
+        window.addEventListener('error', (e) => {
+            if (e && e.target && e.target.tagName === 'SCRIPT') {
+                e.preventDefault();
+                return true;
+            }
+        }, true);
+
+        function safeInit() {
+            try {
+                if (!appContainer) return;
+                render();
+            } catch (err) {
+                console.error('Errore di avvio:', err);
+                appContainer.innerHTML = `
+                    <div class="glass-card rounded-3xl p-8 text-center max-w-md mx-auto border border-rose-500/40">
+                        <h2 class="font-display text-2xl font-bold text-rose-400 mb-2">Errore di avvio</h2>
+                        <p class="text-sm text-slate-300 mb-5">${escapeHtml(err && err.message ? err.message : 'Errore imprevisto')}</p>
+                        <button type="button" onclick="location.reload()" class="px-5 py-3 rounded-xl gold-btn font-bold text-sm">Ricarica</button>
+                    </div>
+                `;
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', safeInit, { once: true });
+        } else {
+            safeInit();
+        }
+    </script>
+</body>
+</html>
