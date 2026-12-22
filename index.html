@@ -178,7 +178,7 @@
         const MIN_PLAYERS = 4;
         const STORAGE_KEY_PLAYERS = 'lnb_players_v2';
         const STORAGE_KEY_CUSTOM_ROLES = 'lnb_custom_roles_v2';
-        const STORAGE_KEY_Frocio_IMG = 'lnb_Frocio_img_v1';
+        const STORAGE_KEY_PURPU_IMG = 'lnb_purpu_img_v1';
 
         const BASE_ROLES = {
             wolf: {
@@ -229,16 +229,16 @@
                 nightAction: 'seer',
                 description: 'Ogni notte può ispezionare un giocatore per scoprire se fa parte del Branco o del Villaggio.'
             },
-            Buttana: {
-                id: 'Buttana',
-                name: 'Buttana',
+            pulla: {
+                id: 'pulla',
+                name: 'Pulla',
                 team: 'village',
                 teamLabel: 'Villaggio',
                 icon: 'fa-shield-halved',
                 color: 'text-indigo-400',
                 bg: 'bg-indigo-950/60',
                 border: 'border-indigo-500/40',
-                nightAction: 'Buttana',
+                nightAction: 'pulla',
                 description: 'Ogni notte protegge un giocatore dall’attacco dei Lupi (non può proteggere la stessa persona due notti di fila).'
             },
             cupid: {
@@ -253,9 +253,9 @@
                 nightAction: 'cupid',
                 description: 'La prima notte unisce due giocatori con un legame d’amore: se uno muore, l’altro muore di dolore.'
             },
-            Frocio: {
-                id: 'Frocio',
-                name: 'Frocio',
+            purpu: {
+                id: 'purpu',
+                name: 'Purpu',
                 team: 'solo',
                 teamLabel: 'Solitario',
                 icon: 'fa-masks-theater',
@@ -287,7 +287,7 @@
                 bg: 'bg-orange-950/60',
                 border: 'border-orange-500/40',
                 nightAction: 'lupacchiotto',
-                description: 'Nella notte del 2° round sceglie una persona da uccidere: se muore diventa un Lupo, se sopravvive (es. salvata dalla Buttana) il Lupacchiotto muore.'
+                description: 'Nella notte del 2° round sceglie una persona da uccidere: se muore diventa un Lupo, se sopravvive (es. salvata dalla Pulla) il Lupacchiotto muore.'
             },
             serial_killer: {
                 id: 'serial_killer',
@@ -318,7 +318,7 @@
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_ROLES);
                 const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
+                return Array.isArray(parsed) ? parsed.filter(r => r && r.id && r.name) : [];
             } catch (e) {
                 return [];
             }
@@ -330,20 +330,20 @@
             } catch (e) {}
         }
 
-        function loadSavedFrocioImage() {
+        function loadSavedPurpuImage() {
             try {
-                return localStorage.getItem(STORAGE_KEY_Frocio_IMG) || '';
+                return localStorage.getItem(STORAGE_KEY_PURPU_IMG) || '';
             } catch (e) {
                 return '';
             }
         }
 
-        function saveFrocioImage(dataUrl) {
+        function savePurpuImage(dataUrl) {
             try {
                 if (dataUrl) {
-                    localStorage.setItem(STORAGE_KEY_Frocio_IMG, dataUrl);
+                    localStorage.setItem(STORAGE_KEY_PURPU_IMG, dataUrl);
                 } else {
-                    localStorage.removeItem(STORAGE_KEY_Frocio_IMG);
+                    localStorage.removeItem(STORAGE_KEY_PURPU_IMG);
                 }
             } catch (e) {}
         }
@@ -353,17 +353,17 @@
             round: 1,
             names: loadSavedNames(),
             customRoles: loadCustomRoles(),
-            FrocioCustomImage: loadSavedFrocioImage(),
+            purpuCustomImage: loadSavedPurpuImage(),
             wolfKillsPerNight: 1,
-            ButtanaLinkedDeath: true,
-            ButtanaTurnsWolfOnSave: false,
-            ButtanaNoLimitRepeat: false,
+            pullaLinkedDeath: true,
+            pullaTurnsWolfOnSave: false,
+            pullaNoLimitRepeat: false,
             roleCounts: {
                 wolf: 2,
                 nightmare_wolf: 0,
                 villager: 1,
-                Buttana: 1,
-                Frocio: 1,
+                pulla: 1,
+                purpu: 1,
                 seer: 1,
                 cupid: 1,
                 marmocchio: 1,
@@ -376,13 +376,13 @@
             lovers: [],
             marmocchioTargets: {},
             nightmareUsesLeft: 2,
-            lastButtanaTargetId: null,
+            lastPullaTargetId: null,
             nightActions: {
                 wolfTargetIds: [],
                 nightmareTargetId: null,
                 lupacchiottoTargetId: null,
                 serialKillerTargetId: null,
-                ButtanaTargetId: null,
+                pullaTargetId: null,
                 seerTargetId: null,
                 seerResult: null
             },
@@ -441,7 +441,7 @@
                 osc.start(now);
                 overtone.start(now);
                 osc.stop(now + duration + 0.05);
-                overtone.stop(now + duration + 0.05);
+                osc.stop(now + duration + 0.05);
             },
             setMode(nextMode) {
                 this.mode = nextMode;
@@ -493,9 +493,10 @@
         function getAllRoles() {
             const map = { ...BASE_ROLES };
             for (const cr of state.customRoles) {
+                if (!cr || !cr.id) continue;
                 map[cr.id] = {
                     id: cr.id,
-                    name: cr.name,
+                    name: cr.name || 'Ruolo Custom',
                     team: cr.team || 'village',
                     teamLabel: cr.team === 'wolves' ? 'Branco' : (cr.team === 'solo' ? 'Solitario' : 'Villaggio'),
                     icon: cr.icon || 'fa-wand-sparkles',
@@ -508,6 +509,26 @@
                 };
             }
             return map;
+        }
+
+        function getSafeRole(roleId) {
+            const roles = getAllRoles();
+            if (roleId && roles[roleId]) return roles[roleId];
+            if (roleId) {
+                return {
+                    id: roleId,
+                    name: 'Ruolo Personalizzato',
+                    team: 'village',
+                    teamLabel: 'Villaggio',
+                    icon: 'fa-wand-sparkles',
+                    color: 'text-violet-300',
+                    bg: 'bg-violet-950/60',
+                    border: 'border-violet-500/40',
+                    nightAction: null,
+                    description: 'Ruolo personalizzato non più presente nell’elenco salvato.'
+                };
+            }
+            return BASE_ROLES.villager;
         }
 
         function getRoleSvgIllustration(roleId) {
@@ -523,32 +544,32 @@
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#064e3b" fill-opacity="0.65" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.5"/><path d="M90 100V32" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="74" cy="54" rx="13" ry="7" transform="rotate(-28 74 54)" fill="#34d399"/><ellipse cx="106" cy="54" rx="13" ry="7" transform="rotate(28 106 54)" fill="#34d399"/><ellipse cx="73" cy="73" rx="13" ry="7" transform="rotate(-28 73 73)" fill="#6ee7b7"/><ellipse cx="107" cy="73" rx="13" ry="7" transform="rotate(28 107 73)" fill="#6ee7b7"/>${commonClose}`;
                 case 'seer':
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#0c4a6e" fill-opacity="0.7" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.5"/><path d="M34 60C48 38 70 30 90 30C110 30 132 38 146 60C132 82 110 90 90 90C70 90 48 82 34 60Z" fill="#0369a1" stroke="#7dd3fc" stroke-width="2.5"/><circle cx="90" cy="60" r="18" fill="#e0f2fe"/><circle cx="90" cy="60" r="8" fill="#0f172a"/><circle cx="84" cy="54" r="3" fill="#ffffff"/>${commonClose}`;
-                case 'Buttana':
+                case 'pulla':
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#1e1b4b" fill-opacity="0.75" stroke="#818cf8" stroke-opacity="0.55" stroke-width="1.5"/><path d="M90 25L128 40V64C128 86 111 98 90 105C69 98 52 86 52 64V40L90 25Z" fill="#3730a3" stroke="#a5b4fc" stroke-width="2.5"/><path d="M90 38V90M68 62H112" stroke="#e0e7ff" stroke-width="4" stroke-linecap="round"/>${commonClose}`;
                 case 'cupid':
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#831843" fill-opacity="0.65" stroke="#f472b6" stroke-opacity="0.5" stroke-width="1.5"/><path d="M90 96C90 96 46 69 46 47C46 35 55 27 66 27C76 27 84 33 90 41C96 33 104 27 114 27C125 27 134 35 134 47C134 69 90 96 90 96Z" fill="#db2777" stroke="#fbcfe8" stroke-width="2"/><path d="M34 94L144 28" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/><path d="M135 26L146 27L141 37" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${commonClose}`;
-                case 'Frocio': {
-                    const savedSrc = state.FrocioCustomImage || './Nathi%20on%20Twitter.jpg';
+                case 'purpu': {
+                    const savedSrc = state.purpuCustomImage || './Nathi%20on%20Twitter.jpg';
                     return `
                         <div class="space-y-2">
                             <div class="w-36 h-36 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-[0_10px_25px_rgba(0,0,0,0.65)] bg-amber-950/50 relative">
                                 <img
-                                    id="Frocio-img"
+                                    id="purpu-img"
                                     src="${escapeHtml(savedSrc)}"
-                                    alt="Illustrazione Frocio"
+                                    alt="Illustrazione Purpu"
                                     class="w-full h-full object-cover object-top"
-                                    onload="const fb = document.getElementById('Frocio-img-fallback'); if (fb) fb.style.display='none';"
-                                    onerror="this.style.display='none'; const fb = document.getElementById('Frocio-img-fallback'); if (fb) fb.style.display='flex';"
+                                    onload="const fb = document.getElementById('purpu-img-fallback'); if (fb) fb.style.display='none';"
+                                    onerror="this.style.display='none'; const fb = document.getElementById('purpu-img-fallback'); if (fb) fb.style.display='flex';"
                                 >
-                                <div id="Frocio-img-fallback" class="flex flex-col items-center justify-center w-full h-full p-2 text-center text-amber-300">
+                                <div id="purpu-img-fallback" class="flex flex-col items-center justify-center w-full h-full p-2 text-center text-amber-300">
                                     <i class="fa-solid fa-masks-theater text-2xl mb-1"></i>
                                     <span class="text-[10px] leading-tight text-amber-200/90">Scegli l'immagine dal telefono/PC</span>
                                 </div>
                             </div>
                             <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[11px] font-semibold text-amber-200 cursor-pointer transition">
                                 <i class="fa-solid fa-upload"></i>
-                                <span>Carica foto Frocio</span>
-                                <input id="Frocio-file-input" type="file" accept="image/*" class="hidden">
+                                <span>Carica foto Purpu</span>
+                                <input id="purpu-file-input" type="file" accept="image/*" class="hidden">
                             </label>
                         </div>
                     `;
@@ -609,7 +630,7 @@
                 night_nightmare: `Notte ${state.round} • Lupo dell'incubo`,
                 night_wolves: `Notte ${state.round} • Branco`,
                 night_lupacchiotto: `Notte ${state.round} • Lupacchiotto`,
-                night_buttana: `Notte ${state.round} • Buttana`,
+                night_pulla: `Notte ${state.round} • Pulla`,
                 night_seer: `Notte ${state.round} • Veggente`,
                 dawn: `Alba ${state.round}`,
                 day_vote: `Giorno ${state.round} • Rogo`,
@@ -633,7 +654,6 @@
         }
 
         function killPlayerWithLove(playerId, cause, deathsCollector) {
-            const roles = getAllRoles();
             const player = state.players.find(p => p.id === playerId);
             if (!player || !player.alive) return;
 
@@ -642,7 +662,7 @@
             addLog(`${player.name} è stato eliminato (${cause}).`, 'Morte');
 
             const inheritedRole = player.role;
-            const inheritedRoleObj = roles[inheritedRole] || BASE_ROLES.villager;
+            const inheritedRoleObj = getSafeRole(inheritedRole);
             for (const [marmIdStr, targetId] of Object.entries(state.marmocchioTargets)) {
                 if (Number(targetId) === player.id) {
                     const marm = state.players.find(p => p.id === Number(marmIdStr));
@@ -664,14 +684,14 @@
             }
         }
 
-        function checkWinCondition(votedFrocio = false) {
-            if (votedFrocio) {
-                const FrocioPlayers = state.players.filter(p => p.role === 'Frocio');
+        function checkWinCondition(votedPurpu = false) {
+            if (votedPurpu) {
+                const purpuPlayers = state.players.filter(p => p.role === 'purpu');
                 return {
                     team: 'solo',
-                    title: 'Vittoria del Frocio!',
-                    subtitle: 'Il Frocio ha convinto il borgo a eliminarlo al rogo.',
-                    playerIds: FrocioPlayers.map(p => p.id)
+                    title: 'Vittoria del Purpu!',
+                    subtitle: 'Il Purpu ha convinto il borgo a eliminarlo al rogo.',
+                    playerIds: purpuPlayers.map(p => p.id)
                 };
             }
 
@@ -695,7 +715,7 @@
                     team: 'village',
                     title: 'Vittoria del Villaggio!',
                     subtitle: 'Tutti i Lupi e il Serial Killer sono stati eliminati. Il borgo è salvo.',
-                    playerIds: state.players.filter(p => p.role !== 'wolf' && p.role !== 'nightmare_wolf' && p.role !== 'serial_killer' && p.role !== 'Frocio').map(p => p.id)
+                    playerIds: state.players.filter(p => p.role !== 'wolf' && p.role !== 'nightmare_wolf' && p.role !== 'serial_killer' && p.role !== 'purpu').map(p => p.id)
                 };
             }
 
@@ -726,11 +746,13 @@
                 return;
             }
 
+            const allRoles = getAllRoles();
             const pool = [];
             for (const [roleId, count] of Object.entries(state.roleCounts)) {
                 for (let i = 0; i < (Number(count) || 0); i++) pool.push(roleId);
             }
             for (const [roleId, count] of Object.entries(state.customRoleCounts)) {
+                if (!allRoles[roleId]) continue;
                 for (let i = 0; i < (Number(count) || 0); i++) pool.push(roleId);
             }
             const remaining = cleanedNames.length - pool.length;
@@ -752,7 +774,7 @@
             state.lovers = [];
             state.marmocchioTargets = {};
             state.nightmareUsesLeft = 2;
-            state.lastButtanaTargetId = null;
+            state.lastPullaTargetId = null;
             state.dawnDeaths = [];
             state.lastVoteSummary = '';
             state.winner = null;
@@ -770,7 +792,7 @@
                 nightmareTargetId: null,
                 lupacchiottoTargetId: null,
                 serialKillerTargetId: null,
-                ButtanaTargetId: null,
+                pullaTargetId: null,
                 seerTargetId: null,
                 seerResult: null
             };
@@ -886,25 +908,25 @@
 
         function advanceAfterSerialKiller() {
             const asleepId = state.nightActions.nightmareTargetId;
-            const hasActiveButtana = state.players.some(p => p.role === 'buttana' && p.alive && p.id !== asleepId);
-            if (hasActiveButtana) {
+            const hasActivePulla = state.players.some(p => p.role === 'pulla' && p.alive && p.id !== asleepId);
+            if (hasActivePulla) {
                 state.transitionInfo = {
-                    title: `Notte ${state.round} — Buttana`,
+                    title: `Notte ${state.round} — Pulla`,
                     subtitle: 'La ronda notturna',
-                    instruction: 'Passa il dispositivo alla Buttana per proteggere un giocatore.',
-                    buttonText: 'Apri Azione Buttana',
+                    instruction: 'Passa il dispositivo alla Pulla per proteggere un giocatore.',
+                    buttonText: 'Apri Azione Pulla',
                     icon: 'fa-shield-halved',
                     iconColor: 'text-indigo-400'
                 };
-                state.nextNightStep = 'night_Buttana';
+                state.nextNightStep = 'night_pulla';
                 state.screen = 'night_transition';
                 render();
             } else {
-                advanceAfterButtana();
+                advanceAfterPulla();
             }
         }
 
-        function advanceAfterButtana() {
+        function advanceAfterPulla() {
             const asleepId = state.nightActions.nightmareTargetId;
             const hasActiveSeer = state.players.some(p => p.role === 'seer' && p.alive && p.id !== asleepId);
             if (hasActiveSeer) {
@@ -928,18 +950,18 @@
             const wolfTargetIds = state.nightActions.wolfTargetIds || [];
             const lupacchiottoTargetId = state.nightActions.lupacchiottoTargetId;
             const serialKillerTargetId = state.nightActions.serialKillerTargetId;
-            const buttanaTargetId = state.nightActions.buttanaTargetId;
+            const pullaTargetId = state.nightActions.pullaTargetId;
             const deaths = [];
-            const buttanaPlayers = state.players.filter(p => p.role === 'buttana' && p.alive);
-            const buttanaKilledByWolves = state.buttanaLinkedDeath && buttanaPlayers.some(p => wolfTargetIds.includes(p.id) || lupacchiottoTargetId === p.id || serialKillerTargetId === p.id);
+            const pullaPlayers = state.players.filter(p => p.role === 'pulla' && p.alive);
+            const pullaKilledByWolves = state.pullaLinkedDeath && pullaPlayers.some(p => wolfTargetIds.includes(p.id) || lupacchiottoTargetId === p.id || serialKillerTargetId === p.id);
             for (const wolfTargetId of wolfTargetIds) {
                 if (!wolfTargetId) continue;
-                if (wolfTargetId === buttanaTargetId && !buttanaKilledByWolves) {
+                if (wolfTargetId === pullaTargetId && !pullaKilledByWolves) {
                     const saved = state.players.find(p => p.id === wolfTargetId);
-                    addLog(`La buttana ha salvato ${saved ? saved.name : 'un giocatore'} dall'attacco dei Lupi.`, 'Salvataggio');
+                    addLog(`La Pulla ha salvato ${saved ? saved.name : 'un giocatore'} dall'attacco dei Lupi.`, 'Salvataggio');
                 } else {
-                    const cause = (wolfTargetId === buttanaTargetId && buttanaKilledByWolves)
-                        ? 'attacco dei Lupi (la Buttana è morta)'
+                    const cause = (wolfTargetId === pullaTargetId && pullaKilledByWolves)
+                        ? 'attacco dei Lupi (la Pulla è morta)'
                         : 'attacco dei Lupi';
                     killPlayerWithLove(wolfTargetId, cause, deaths);
                 }
@@ -948,8 +970,8 @@
             if (lupacchiottoTargetId) {
                 const target = state.players.find(p => p.id === lupacchiottoTargetId);
                 if (target && target.alive) {
-                    if (lupacchiottoTargetId === buttanaTargetId && !buttanaKilledByWolves) {
-                        addLog(`La Buttana ha salvato ${target.name} dall'attacco del Lupacchiotto.`, 'Salvataggio');
+                    if (lupacchiottoTargetId === pullaTargetId && !pullaKilledByWolves) {
+                        addLog(`La Pulla ha salvato ${target.name} dall'attacco del Lupacchiotto.`, 'Salvataggio');
                     } else {
                         killPlayerWithLove(lupacchiottoTargetId, 'attacco del Lupacchiotto', deaths);
                     }
@@ -959,29 +981,29 @@
             if (serialKillerTargetId) {
                 const skTarget = state.players.find(p => p.id === serialKillerTargetId);
                 if (skTarget && skTarget.alive) {
-                    if (serialKillerTargetId === buttanaTargetId && !buttanaKilledByWolves) {
-                        addLog(`La Buttana ha salvato ${skTarget.name} dall'attacco del Serial Killer.`, 'Salvataggio');
+                    if (serialKillerTargetId === pullaTargetId && !pullaKilledByWolves) {
+                        addLog(`La Pulla ha salvato ${skTarget.name} dall'attacco del Serial Killer.`, 'Salvataggio');
                     } else {
                         killPlayerWithLove(serialKillerTargetId, 'attacco del Serial Killer', deaths);
                     }
                 }
             }
 
-            if (state.buttanaTurnsWolfOnSave && buttanaTargetId && !buttanaKilledByWolves) {
-                const protectedPlayer = state.players.find(p => p.id === buttanaTargetId);
-                const wasTargetedByWolves = wolfTargetIds.includes(buttanaTargetId) || lupacchiottoTargetId === buttanaTargetId;
+            if (state.pullaTurnsWolfOnSave && pullaTargetId && !pullaKilledByWolves) {
+                const protectedPlayer = state.players.find(p => p.id === pullaTargetId);
+                const wasTargetedByWolves = wolfTargetIds.includes(pullaTargetId) || lupacchiottoTargetId === pullaTargetId;
                 if (protectedPlayer && protectedPlayer.alive && (protectedPlayer.role === 'wolf' || protectedPlayer.role === 'nightmare_wolf') && wasTargetedByWolves) {
-                    for (const buttanaPlayer of buttanaPlayers) {
-                        if (buttanaPlayer.alive && buttanaPlayer.role !== 'wolf') {
-                            buttanaPlayer.role = 'wolf';
-                            addLog(`${buttanaPlayer.name} (Buttana) ha salvato un Lupo ed è diventata un Lupo.`, 'Trasformazione');
-                            showToast(`${buttanaPlayer.name} (Buttana) ha salvato un Lupo ed è diventata un Lupo!`, 4200);
+                    for (const pullaPlayer of pullaPlayers) {
+                        if (pullaPlayer.alive && pullaPlayer.role !== 'wolf') {
+                            pullaPlayer.role = 'wolf';
+                            addLog(`${pullaPlayer.name} (Pulla) ha salvato un Lupo ed è diventata un Lupo.`, 'Trasformazione');
+                            showToast(`${pullaPlayer.name} (Pulla) ha salvato un Lupo ed è diventata un Lupo!`, 4200);
                         }
                     }
                 }
             }
 
-            state.lastButtanaTargetId = buttanaTargetId;
+            state.lastPullaTargetId = pullaTargetId;
             state.dawnDeaths = deaths;
 
             const win = checkWinCondition(false);
@@ -1004,8 +1026,8 @@
                 { id: 'wolf', label: 'Lupi/o', desc: 'Branco notturno' },
                 { id: 'nightmare_wolf', label: "Lupo dell'incubo", desc: 'Blocca 1 giocatore (2 usi)' },
                 { id: 'villager', label: 'Contadino', desc: 'Voto del villaggio' },
-                { id: 'buttana', label: 'buttana', desc: 'Protegge 1 bersaglio' },
-                { id: 'Frocio', label: 'Frocio', desc: 'Vince se eliminato al rogo' },
+                { id: 'pulla', label: 'Pulla', desc: 'Protegge 1 bersaglio' },
+                { id: 'purpu', label: 'Purpu', desc: 'Vince se eliminato al rogo' },
                 { id: 'seer', label: 'Veggente', desc: 'Indaga 1 giocatore' },
                 { id: 'cupid', label: 'Cupido', desc: 'Crea 2 innamorati' },
                 { id: 'marmocchio', label: 'Marmocchio', desc: 'Eredita il ruolo scelto' },
@@ -1055,7 +1077,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             ${roleConfigItems.map(item => {
-                                const r = allRoles[item.id];
+                                const r = getSafeRole(item.id);
                                 const val = state.roleCounts[item.id] || 0;
                                 return `
                                     <div class="p-3.5 rounded-2xl bg-midnight-900/80 border ${r.border} flex items-center justify-between gap-3">
@@ -1095,36 +1117,36 @@
                         <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p class="font-semibold text-sm text-indigo-300">
-                                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Morte collegata della buttana
+                                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Morte collegata della Pulla
                                 </p>
-                                <p class="text-xs text-slate-400">Se la buttana viene uccisa dai Lupi, muore anche la persona che stava proteggendo.</p>
+                                <p class="text-xs text-slate-400">Se la Pulla viene uccisa dai Lupi, muore anche la persona che stava proteggendo.</p>
                             </div>
-                            <button type="button" id="btn-buttana-linked-death" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.buttanaLinkedDeath ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
-                                ${state.buttanaLinkedDeath ? 'Attiva' : 'Disattivata'}
+                            <button type="button" id="btn-pulla-linked-death" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.pullaLinkedDeath ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.pullaLinkedDeath ? 'Attiva' : 'Disattivata'}
                             </button>
                         </div>
 
                         <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p class="font-semibold text-sm text-indigo-300">
-                                    <i class="fa-solid fa-wolf-pack-battalion mr-1.5"></i>Buttana diventa Lupo se salva un Lupo
+                                    <i class="fa-solid fa-wolf-pack-battalion mr-1.5"></i>Pulla diventa Lupo se salva un Lupo
                                 </p>
-                                <p class="text-xs text-slate-400">Se la Buttana protegge un Lupo dall'attacco del branco, si trasforma anche lei in un Lupo.</p>
+                                <p class="text-xs text-slate-400">Se la Pulla protegge un Lupo dall'attacco del branco, si trasforma anche lei in un Lupo.</p>
                             </div>
-                            <button type="button" id="btn-buttana-turns-wolf" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.buttanaTurnsWolfOnSave ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
-                                ${state.buttanaTurnsWolfOnSave ? 'Attiva' : 'Disattiva'}
+                            <button type="button" id="btn-pulla-turns-wolf" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.pullaTurnsWolfOnSave ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.pullaTurnsWolfOnSave ? 'Attiva' : 'Disattiva'}
                             </button>
                         </div>
 
                         <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p class="font-semibold text-sm text-indigo-300">
-                                    <i class="fa-solid fa-infinity mr-1.5"></i>Buttana senza limiti
+                                    <i class="fa-solid fa-infinity mr-1.5"></i>Pulla senza limiti
                                 </p>
-                                <p class="text-xs text-slate-400">Permette alla Buttana di salvare sempre le stesse persone notti di fila, inclusa se stessa.</p>
+                                <p class="text-xs text-slate-400">Permette alla Pulla di salvare sempre le stesse persone notti di fila, inclusa se stessa.</p>
                             </div>
-                            <button type="button" id="btn-buttana-no-limit" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.buttanaNoLimitRepeat ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
-                                ${state.ButtanaNoLimitRepeat ? 'Attiva' : 'Disattiva'}
+                            <button type="button" id="btn-pulla-no-limit" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.pullaNoLimitRepeat ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.pullaNoLimitRepeat ? 'Attiva' : 'Disattiva'}
                             </button>
                         </div>
 
@@ -1224,16 +1246,16 @@
                 state.wolfKillsPerNight = Math.min(5, (state.wolfKillsPerNight || 1) + 1);
                 render();
             });
-            document.getElementById('btn-Buttana-linked-death').addEventListener('click', () => {
-                state.ButtanaLinkedDeath = !state.ButtanaLinkedDeath;
+            document.getElementById('btn-pulla-linked-death').addEventListener('click', () => {
+                state.pullaLinkedDeath = !state.pullaLinkedDeath;
                 render();
             });
-            document.getElementById('btn-Buttana-turns-wolf').addEventListener('click', () => {
-                state.ButtanaTurnsWolfOnSave = !state.ButtanaTurnsWolfOnSave;
+            document.getElementById('btn-pulla-turns-wolf').addEventListener('click', () => {
+                state.pullaTurnsWolfOnSave = !state.pullaTurnsWolfOnSave;
                 render();
             });
-            document.getElementById('btn-Buttana-no-limit').addEventListener('click', () => {
-                state.ButtanaNoLimitRepeat = !state.ButtanaNoLimitRepeat;
+            document.getElementById('btn-pulla-no-limit').addEventListener('click', () => {
+                state.pullaNoLimitRepeat = !state.pullaNoLimitRepeat;
                 render();
             });
             document.querySelectorAll('.role-dec').forEach(btn => {
@@ -1331,9 +1353,12 @@
         }
 
         function renderRoleReveal() {
-            const roles = getAllRoles();
             const player = state.players[state.roleRevealIndex];
-            const role = roles[player.role] || BASE_ROLES.villager;
+            if (!player) {
+                startNightPhase();
+                return;
+            }
+            const role = getSafeRole(player.role);
             const isLast = state.roleRevealIndex >= state.players.length - 1;
             const svgArtwork = getRoleSvgIllustration(player.role);
 
@@ -1403,20 +1428,20 @@
                 }
             });
 
-            const FrocioFileInput = document.getElementById('Frocio-file-input');
-            if (FrocioFileInput) {
-                FrocioFileInput.addEventListener('click', (e) => e.stopPropagation());
-                FrocioFileInput.parentElement.addEventListener('click', (e) => e.stopPropagation());
-                FrocioFileInput.addEventListener('change', (e) => {
+            const purpuFileInput = document.getElementById('purpu-file-input');
+            if (purpuFileInput) {
+                purpuFileInput.addEventListener('click', (e) => e.stopPropagation());
+                purpuFileInput.parentElement.addEventListener('click', (e) => e.stopPropagation());
+                purpuFileInput.addEventListener('change', (e) => {
                     const file = e.target.files && e.target.files[0];
                     if (!file) return;
                     const reader = new FileReader();
                     reader.onload = () => {
                         if (typeof reader.result === 'string') {
-                            state.FrocioCustomImage = reader.result;
-                            saveFrocioImage(reader.result);
+                            state.purpuCustomImage = reader.result;
+                            savePurpuImage(reader.result);
                             render();
-                            showToast('Foto del Frocio salvata!');
+                            showToast('Foto del Purpu salvata!');
                         }
                     };
                     reader.readAsDataURL(file);
@@ -1682,43 +1707,42 @@
             });
         }
 
-        function renderNightButtana() {
+        function renderNightPulla() {
             const alive = getAlivePlayers();
             let chosen = null;
             appContainer.innerHTML = `
                 <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-indigo-500/40 animate-slide-up">
-                    <h2 class="font-display text-2xl font-bold text-indigo-400 mb-1">Buttana</h2>
-                    <p class="text-sm text-slate-300 mb-5">Scegli un giocatore da proteggere dall’attacco dei Lupi${state.ButtanaNoLimitRepeat ? ' (anche te stessa o la stessa persona di ieri)' : ''}.</p>
+                    <h2 class="font-display text-2xl font-bold text-indigo-400 mb-1">Pulla</h2>
+                    <p class="text-sm text-slate-300 mb-5">Scegli un giocatore da proteggere dall’attacco dei Lupi${state.pullaNoLimitRepeat ? ' (anche te stessa o la stessa persona di ieri)' : ''}.</p>
                     <div class="grid grid-cols-2 gap-2.5 mb-6">
                         ${alive.map(p => {
-                            const blocked = !state.ButtanaNoLimitRepeat && p.id === state.lastButtanaTargetId;
-                            return `<button type="button" data-Buttana-id="${p.id}" ${blocked ? 'disabled' : ''} class="Buttana-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 transition ${blocked ? 'opacity-35 cursor-not-allowed' : 'hover:border-indigo-400'}">${escapeHtml(p.name)} ${blocked ? '<span class="block text-[10px] text-slate-400">Già protetto</span>' : ''}</button>`;
+                            const blocked = !state.pullaNoLimitRepeat && p.id === state.lastPullaTargetId;
+                            return `<button type="button" data-pulla-id="${p.id}" ${blocked ? 'disabled' : ''} class="pulla-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 transition ${blocked ? 'opacity-35 cursor-not-allowed' : 'hover:border-indigo-400'}">${escapeHtml(p.name)} ${blocked ? '<span class="block text-[10px] text-slate-400">Già protetto</span>' : ''}</button>`;
                         }).join('')}
                     </div>
-                    <button type="button" id="btn-confirm-Buttana" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">Conferma Protezione</button>
+                    <button type="button" id="btn-confirm-pulla" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">Conferma Protezione</button>
                 </div>
             `;
-            const btnConfirm = document.getElementById('btn-confirm-Buttana');
-            document.querySelectorAll('.Buttana-target:not([disabled])').forEach(btn => {
+            const btnConfirm = document.getElementById('btn-confirm-pulla');
+            document.querySelectorAll('.pulla-target:not([disabled])').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    document.querySelectorAll('.Buttana-target').forEach(b => b.classList.remove('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200'));
+                    document.querySelectorAll('.pulla-target').forEach(b => b.classList.remove('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200'));
                     btn.classList.add('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200');
-                    chosen = Number(btn.dataset.ButtanaId);
+                    chosen = Number(btn.dataset.pullaId);
                     btnConfirm.classList.remove('opacity-50', 'pointer-events-none');
                 });
             });
             btnConfirm.addEventListener('click', () => {
                 if (!chosen) return;
-                state.nightActions.ButtanaTargetId = chosen;
+                state.nightActions.pullaTargetId = chosen;
                 const target = state.players.find(p => p.id === chosen);
-                addLog(`La Buttana ha protetto ${target ? target.name : 'un giocatore'}.`, 'Notte');
-                advanceAfterButtana();
+                addLog(`La Pulla ha protetto ${target ? target.name : 'un giocatore'}.`, 'Notte');
+                advanceAfterPulla();
             });
         }
 
         function renderNightSeer() {
             const alive = getAlivePlayers().filter(p => p.role !== 'seer');
-            const roles = getAllRoles();
             let pendingTargetId = null;
             let hasInspected = false;
             appContainer.innerHTML = `
@@ -1771,7 +1795,7 @@
                 if (!target) return;
                 hasInspected = true;
                 confirmBox.classList.add('hidden');
-                const r = roles[target.role] || BASE_ROLES.villager;
+                const r = getSafeRole(target.role);
                 const isWolf = r.team === 'wolves';
                 box.classList.remove('hidden');
                 box.innerHTML = `<p class="text-xs uppercase tracking-wider text-slate-400">Visione su ${escapeHtml(target.name)}</p><p class="font-display text-xl font-bold mt-1 ${isWolf ? 'text-rose-400' : 'text-emerald-400'}">${isWolf ? 'Fa parte del BRANCO (Lupi/o)' : `Fazione: ${r.teamLabel}`}</p>`;
@@ -1890,10 +1914,10 @@
                 stopTimer();
                 const player = state.players.find(p => p.id === selectedId);
                 if (!player) return;
-                const isFrocio = player.role === 'Frocio';
+                const isPurpu = player.role === 'purpu';
                 const deaths = [];
                 killPlayerWithLove(player.id, 'rogo del villaggio', deaths);
-                const win = checkWinCondition(isFrocio);
+                const win = checkWinCondition(isPurpu);
                 if (win) {
                     state.winner = win;
                     state.screen = 'game_over';
@@ -1913,7 +1937,6 @@
 
         function renderGameOver() {
             stopTimer();
-            const roles = getAllRoles();
             const win = state.winner || { title: 'Partita Conclusa', subtitle: '', playerIds: [] };
             appContainer.innerHTML = `
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border border-gold-500/45 text-center animate-slide-up">
@@ -1922,7 +1945,7 @@
                     <p class="text-sm text-slate-300 mb-6">${escapeHtml(win.subtitle)}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left mb-7">
                         ${state.players.map(p => {
-                            const r = roles[p.role] || BASE_ROLES.villager;
+                            const r = getSafeRole(p.role);
                             const isWinner = win.playerIds.includes(p.id);
                             const isLover = state.lovers.includes(p.id);
                             return `<div class="p-3 rounded-2xl bg-midnight-900/90 border ${isWinner ? 'border-gold-400/60' : 'border-slate-700/70'} flex items-center justify-between gap-2"><div><p class="font-semibold text-sm text-slate-100">${escapeHtml(p.name)} ${isLover ? '<i class="fa-solid fa-heart text-pink-400 ml-1 text-xs"></i>' : ''}</p><p class="text-xs ${r.color}">${escapeHtml(r.name)}</p></div><span class="text-[11px] px-2 py-0.5 rounded-full ${p.alive ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">${p.alive ? 'Vivo' : 'Eliminato'}</span></div>`;
@@ -1964,7 +1987,7 @@
                 case 'night_wolves': renderNightWolves(); break;
                 case 'night_lupacchiotto': renderNightLupacchiotto(); break;
                 case 'night_serial_killer': renderNightSerialKiller(); break;
-                case 'night_Buttana': renderNightButtana(); break;
+                case 'night_pulla': renderNightPulla(); break;
                 case 'night_seer': renderNightSeer(); break;
                 case 'dawn': renderDawn(); break;
                 case 'day_vote': renderDayVote(); break;
