@@ -229,16 +229,16 @@
                 nightAction: 'seer',
                 description: 'Ogni notte può ispezionare un giocatore per scoprire se fa parte del Branco o del Villaggio.'
             },
-            buttana: {
-                id: 'buttana',
-                name: 'buttana',
+            Buttana: {
+                id: 'Buttana',
+                name: 'Buttana',
                 team: 'village',
                 teamLabel: 'Villaggio',
                 icon: 'fa-shield-halved',
                 color: 'text-indigo-400',
                 bg: 'bg-indigo-950/60',
                 border: 'border-indigo-500/40',
-                nightAction: 'buttana',
+                nightAction: 'Buttana',
                 description: 'Ogni notte protegge un giocatore dall’attacco dei Lupi (non può proteggere la stessa persona due notti di fila).'
             },
             cupid: {
@@ -287,7 +287,7 @@
                 bg: 'bg-orange-950/60',
                 border: 'border-orange-500/40',
                 nightAction: 'lupacchiotto',
-                description: 'Nella notte del 2° round sceglie una persona da uccidere: se muore diventa un Lupo, se sopravvive (es. salvata dalla buttana) il Lupacchiotto muore.'
+                description: 'Nella notte del 2° round sceglie una persona da uccidere: se muore diventa un Lupo, se sopravvive (es. salvata dalla Buttana) il Lupacchiotto muore.'
             },
             serial_killer: {
                 id: 'serial_killer',
@@ -355,14 +355,14 @@
             customRoles: loadCustomRoles(),
             FrocioCustomImage: loadSavedFrocioImage(),
             wolfKillsPerNight: 1,
-            buttanaLinkedDeath: true,
-            buttanaTurnsWolfOnSave: false,
-            buttanaNoLimitRepeat: false,
+            ButtanaLinkedDeath: true,
+            ButtanaTurnsWolfOnSave: false,
+            ButtanaNoLimitRepeat: false,
             roleCounts: {
                 wolf: 2,
                 nightmare_wolf: 0,
                 villager: 1,
-                buttana: 1,
+                Buttana: 1,
                 Frocio: 1,
                 seer: 1,
                 cupid: 1,
@@ -376,13 +376,13 @@
             lovers: [],
             marmocchioTargets: {},
             nightmareUsesLeft: 2,
-            lastbuttanaTargetId: null,
+            lastButtanaTargetId: null,
             nightActions: {
                 wolfTargetIds: [],
                 nightmareTargetId: null,
                 lupacchiottoTargetId: null,
                 serialKillerTargetId: null,
-                buttanaTargetId: null,
+                ButtanaTargetId: null,
                 seerTargetId: null,
                 seerResult: null
             },
@@ -544,7 +544,7 @@
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#064e3b" fill-opacity="0.65" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.5"/><path d="M90 100V32" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="74" cy="54" rx="13" ry="7" transform="rotate(-28 74 54)" fill="#34d399"/><ellipse cx="106" cy="54" rx="13" ry="7" transform="rotate(28 106 54)" fill="#34d399"/><ellipse cx="73" cy="73" rx="13" ry="7" transform="rotate(-28 73 73)" fill="#6ee7b7"/><ellipse cx="107" cy="73" rx="13" ry="7" transform="rotate(28 107 73)" fill="#6ee7b7"/>${commonClose}`;
                 case 'seer':
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#0c4a6e" fill-opacity="0.7" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.5"/><path d="M34 60C48 38 70 30 90 30C110 30 132 38 146 60C132 82 110 90 90 90C70 90 48 82 34 60Z" fill="#0369a1" stroke="#7dd3fc" stroke-width="2.5"/><circle cx="90" cy="60" r="18" fill="#e0f2fe"/><circle cx="90" cy="60" r="8" fill="#0f172a"/><circle cx="84" cy="54" r="3" fill="#ffffff"/>${commonClose}`;
-                case 'buttana':
+                case 'Buttana':
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#1e1b4b" fill-opacity="0.75" stroke="#818cf8" stroke-opacity="0.55" stroke-width="1.5"/><path d="M90 25L128 40V64C128 86 111 98 90 105C69 98 52 86 52 64V40L90 25Z" fill="#3730a3" stroke="#a5b4fc" stroke-width="2.5"/><path d="M90 38V90M68 62H112" stroke="#e0e7ff" stroke-width="4" stroke-linecap="round"/>${commonClose}`;
                 case 'cupid':
                     return `${commonOpen}<circle cx="90" cy="60" r="46" fill="#831843" fill-opacity="0.65" stroke="#f472b6" stroke-opacity="0.5" stroke-width="1.5"/><path d="M90 96C90 96 46 69 46 47C46 35 55 27 66 27C76 27 84 33 90 41C96 33 104 27 114 27C125 27 134 35 134 47C134 69 90 96 90 96Z" fill="#db2777" stroke="#fbcfe8" stroke-width="2"/><path d="M34 94L144 28" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/><path d="M135 26L146 27L141 37" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${commonClose}`;
@@ -630,7 +630,7 @@
                 night_nightmare: `Notte ${state.round} • Lupo dell'incubo`,
                 night_wolves: `Notte ${state.round} • Branco`,
                 night_lupacchiotto: `Notte ${state.round} • Lupacchiotto`,
-                night_buttana: `Notte ${state.round} • buttana`,
+                night_Buttana: `Notte ${state.round} • Buttana`,
                 night_seer: `Notte ${state.round} • Veggente`,
                 dawn: `Alba ${state.round}`,
                 day_vote: `Giorno ${state.round} • Rogo`,
@@ -774,7 +774,7 @@
             state.lovers = [];
             state.marmocchioTargets = {};
             state.nightmareUsesLeft = 2;
-            state.lastbuttanaTargetId = null;
+            state.lastButtanaTargetId = null;
             state.dawnDeaths = [];
             state.lastVoteSummary = '';
             state.winner = null;
@@ -792,7 +792,7 @@
                 nightmareTargetId: null,
                 lupacchiottoTargetId: null,
                 serialKillerTargetId: null,
-                buttanaTargetId: null,
+                ButtanaTargetId: null,
                 seerTargetId: null,
                 seerResult: null
             };
@@ -908,25 +908,25 @@
 
         function advanceAfterSerialKiller() {
             const asleepId = state.nightActions.nightmareTargetId;
-            const hasActivebuttana = state.players.some(p => p.role === 'buttana' && p.alive && p.id !== asleepId);
-            if (hasActivebuttana) {
+            const hasActiveButtana = state.players.some(p => p.role === 'Buttana' && p.alive && p.id !== asleepId);
+            if (hasActiveButtana) {
                 state.transitionInfo = {
-                    title: `Notte ${state.round} — buttana`,
+                    title: `Notte ${state.round} — Buttana`,
                     subtitle: 'La ronda notturna',
-                    instruction: 'Passa il dispositivo alla buttana per proteggere un giocatore.',
-                    buttonText: 'Apri Azione buttana',
+                    instruction: 'Passa il dispositivo alla Buttana per proteggere un giocatore.',
+                    buttonText: 'Apri Azione Buttana',
                     icon: 'fa-shield-halved',
                     iconColor: 'text-indigo-400'
                 };
-                state.nextNightStep = 'night_buttana';
+                state.nextNightStep = 'night_Buttana';
                 state.screen = 'night_transition';
                 render();
             } else {
-                advanceAfterbuttana();
+                advanceAfterButtana();
             }
         }
 
-        function advanceAfterbuttana() {
+        function advanceAfterButtana() {
             const asleepId = state.nightActions.nightmareTargetId;
             const hasActiveSeer = state.players.some(p => p.role === 'seer' && p.alive && p.id !== asleepId);
             if (hasActiveSeer) {
@@ -950,18 +950,18 @@
             const wolfTargetIds = state.nightActions.wolfTargetIds || [];
             const lupacchiottoTargetId = state.nightActions.lupacchiottoTargetId;
             const serialKillerTargetId = state.nightActions.serialKillerTargetId;
-            const buttanaTargetId = state.nightActions.buttanaTargetId;
+            const ButtanaTargetId = state.nightActions.ButtanaTargetId;
             const deaths = [];
-            const buttanaPlayers = state.players.filter(p => p.role === 'buttana' && p.alive);
-            const buttanaKilledByWolves = state.buttanaLinkedDeath && buttanaPlayers.some(p => wolfTargetIds.includes(p.id) || lupacchiottoTargetId === p.id || serialKillerTargetId === p.id);
+            const ButtanaPlayers = state.players.filter(p => p.role === 'Buttana' && p.alive);
+            const ButtanaKilledByWolves = state.ButtanaLinkedDeath && ButtanaPlayers.some(p => wolfTargetIds.includes(p.id) || lupacchiottoTargetId === p.id || serialKillerTargetId === p.id);
             for (const wolfTargetId of wolfTargetIds) {
                 if (!wolfTargetId) continue;
-                if (wolfTargetId === buttanaTargetId && !buttanaKilledByWolves) {
+                if (wolfTargetId === ButtanaTargetId && !ButtanaKilledByWolves) {
                     const saved = state.players.find(p => p.id === wolfTargetId);
-                    addLog(`La buttana ha salvato ${saved ? saved.name : 'un giocatore'} dall'attacco dei Lupi.`, 'Salvataggio');
+                    addLog(`La Buttana ha salvato ${saved ? saved.name : 'un giocatore'} dall'attacco dei Lupi.`, 'Salvataggio');
                 } else {
-                    const cause = (wolfTargetId === buttanaTargetId && buttanaKilledByWolves)
-                        ? 'attacco dei Lupi (la buttana è morta)'
+                    const cause = (wolfTargetId === ButtanaTargetId && ButtanaKilledByWolves)
+                        ? 'attacco dei Lupi (la Buttana è morta)'
                         : 'attacco dei Lupi';
                     killPlayerWithLove(wolfTargetId, cause, deaths);
                 }
@@ -970,8 +970,8 @@
             if (lupacchiottoTargetId) {
                 const target = state.players.find(p => p.id === lupacchiottoTargetId);
                 if (target && target.alive) {
-                    if (lupacchiottoTargetId === buttanaTargetId && !buttanaKilledByWolves) {
-                        addLog(`La buttana ha salvato ${target.name} dall'attacco del Lupacchiotto.`, 'Salvataggio');
+                    if (lupacchiottoTargetId === ButtanaTargetId && !ButtanaKilledByWolves) {
+                        addLog(`La Buttana ha salvato ${target.name} dall'attacco del Lupacchiotto.`, 'Salvataggio');
                     } else {
                         killPlayerWithLove(lupacchiottoTargetId, 'attacco del Lupacchiotto', deaths);
                     }
@@ -981,29 +981,29 @@
             if (serialKillerTargetId) {
                 const skTarget = state.players.find(p => p.id === serialKillerTargetId);
                 if (skTarget && skTarget.alive) {
-                    if (serialKillerTargetId === buttanaTargetId && !buttanaKilledByWolves) {
-                        addLog(`La buttana ha salvato ${skTarget.name} dall'attacco del Serial Killer.`, 'Salvataggio');
+                    if (serialKillerTargetId === ButtanaTargetId && !ButtanaKilledByWolves) {
+                        addLog(`La Buttana ha salvato ${skTarget.name} dall'attacco del Serial Killer.`, 'Salvataggio');
                     } else {
                         killPlayerWithLove(serialKillerTargetId, 'attacco del Serial Killer', deaths);
                     }
                 }
             }
 
-            if (state.buttanaTurnsWolfOnSave && buttanaTargetId && !buttanaKilledByWolves) {
-                const protectedPlayer = state.players.find(p => p.id === buttanaTargetId);
-                const wasTargetedByWolves = wolfTargetIds.includes(buttanaTargetId) || lupacchiottoTargetId === buttanaTargetId;
+            if (state.ButtanaTurnsWolfOnSave && ButtanaTargetId && !ButtanaKilledByWolves) {
+                const protectedPlayer = state.players.find(p => p.id === ButtanaTargetId);
+                const wasTargetedByWolves = wolfTargetIds.includes(ButtanaTargetId) || lupacchiottoTargetId === ButtanaTargetId;
                 if (protectedPlayer && protectedPlayer.alive && (protectedPlayer.role === 'wolf' || protectedPlayer.role === 'nightmare_wolf') && wasTargetedByWolves) {
-                    for (const buttanaPlayer of buttanaPlayers) {
-                        if (buttanaPlayer.alive && buttanaPlayer.role !== 'wolf') {
-                            buttanaPlayer.role = 'wolf';
-                            addLog(`${buttanaPlayer.name} (buttana) ha salvato un Lupo ed è diventata un Lupo.`, 'Trasformazione');
-                            showToast(`${buttanaPlayer.name} (buttana) ha salvato un Lupo ed è diventata un Lupo!`, 4200);
+                    for (const ButtanaPlayer of ButtanaPlayers) {
+                        if (ButtanaPlayer.alive && ButtanaPlayer.role !== 'wolf') {
+                            ButtanaPlayer.role = 'wolf';
+                            addLog(`${ButtanaPlayer.name} (Buttana) ha salvato un Lupo ed è diventata un Lupo.`, 'Trasformazione');
+                            showToast(`${ButtanaPlayer.name} (Buttana) ha salvato un Lupo ed è diventata un Lupo!`, 4200);
                         }
                     }
                 }
             }
 
-            state.lastbuttanaTargetId = buttanaTargetId;
+            state.lastButtanaTargetId = ButtanaTargetId;
             state.dawnDeaths = deaths;
 
             const win = checkWinCondition(false);
@@ -1026,7 +1026,7 @@
                 { id: 'wolf', label: 'Lupi/o', desc: 'Branco notturno' },
                 { id: 'nightmare_wolf', label: "Lupo dell'incubo", desc: 'Blocca 1 giocatore (2 usi)' },
                 { id: 'villager', label: 'Contadino', desc: 'Voto del villaggio' },
-                { id: 'buttana', label: 'buttana', desc: 'Protegge 1 bersaglio' },
+                { id: 'Buttana', label: 'Buttana', desc: 'Protegge 1 bersaglio' },
                 { id: 'Frocio', label: 'Frocio', desc: 'Vince se eliminato al rogo' },
                 { id: 'seer', label: 'Veggente', desc: 'Indaga 1 giocatore' },
                 { id: 'cupid', label: 'Cupido', desc: 'Crea 2 innamorati' },
@@ -1117,36 +1117,36 @@
                         <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p class="font-semibold text-sm text-indigo-300">
-                                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Morte collegata della buttana
+                                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Morte collegata della Buttana
                                 </p>
-                                <p class="text-xs text-slate-400">Se la buttana viene uccisa dai Lupi, muore anche la persona che stava proteggendo.</p>
+                                <p class="text-xs text-slate-400">Se la Buttana viene uccisa dai Lupi, muore anche la persona che stava proteggendo.</p>
                             </div>
-                            <button type="button" id="btn-buttana-linked-death" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.buttanaLinkedDeath ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
-                                ${state.buttanaLinkedDeath ? 'Attiva' : 'Disattivata'}
+                            <button type="button" id="btn-Buttana-linked-death" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.ButtanaLinkedDeath ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.ButtanaLinkedDeath ? 'Attiva' : 'Disattivata'}
                             </button>
                         </div>
 
                         <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p class="font-semibold text-sm text-indigo-300">
-                                    <i class="fa-solid fa-wolf-pack-battalion mr-1.5"></i>buttana diventa Lupo se salva un Lupo
+                                    <i class="fa-solid fa-wolf-pack-battalion mr-1.5"></i>Buttana diventa Lupo se salva un Lupo
                                 </p>
-                                <p class="text-xs text-slate-400">Se la buttana protegge un Lupo dall'attacco del branco, si trasforma anche lei in un Lupo.</p>
+                                <p class="text-xs text-slate-400">Se la Buttana protegge un Lupo dall'attacco del branco, si trasforma anche lei in un Lupo.</p>
                             </div>
-                            <button type="button" id="btn-buttana-turns-wolf" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.buttanaTurnsWolfOnSave ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
-                                ${state.buttanaTurnsWolfOnSave ? 'Attiva' : 'Disattiva'}
+                            <button type="button" id="btn-Buttana-turns-wolf" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.ButtanaTurnsWolfOnSave ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.ButtanaTurnsWolfOnSave ? 'Attiva' : 'Disattiva'}
                             </button>
                         </div>
 
                         <div class="mt-3 p-4 rounded-2xl bg-indigo-950/25 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p class="font-semibold text-sm text-indigo-300">
-                                    <i class="fa-solid fa-infinity mr-1.5"></i>buttana senza limiti
+                                    <i class="fa-solid fa-infinity mr-1.5"></i>Buttana senza limiti
                                 </p>
-                                <p class="text-xs text-slate-400">Permette alla buttana di salvare sempre le stesse persone notti di fila, inclusa se stessa.</p>
+                                <p class="text-xs text-slate-400">Permette alla Buttana di salvare sempre le stesse persone notti di fila, inclusa se stessa.</p>
                             </div>
-                            <button type="button" id="btn-buttana-no-limit" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.buttanaNoLimitRepeat ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
-                                ${state.buttanaNoLimitRepeat ? 'Attiva' : 'Disattiva'}
+                            <button type="button" id="btn-Buttana-no-limit" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${state.ButtanaNoLimitRepeat ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                                ${state.ButtanaNoLimitRepeat ? 'Attiva' : 'Disattiva'}
                             </button>
                         </div>
 
@@ -1246,16 +1246,16 @@
                 state.wolfKillsPerNight = Math.min(5, (state.wolfKillsPerNight || 1) + 1);
                 render();
             });
-            document.getElementById('btn-buttana-linked-death').addEventListener('click', () => {
-                state.buttanaLinkedDeath = !state.buttanaLinkedDeath;
+            document.getElementById('btn-Buttana-linked-death').addEventListener('click', () => {
+                state.ButtanaLinkedDeath = !state.ButtanaLinkedDeath;
                 render();
             });
-            document.getElementById('btn-buttana-turns-wolf').addEventListener('click', () => {
-                state.buttanaTurnsWolfOnSave = !state.buttanaTurnsWolfOnSave;
+            document.getElementById('btn-Buttana-turns-wolf').addEventListener('click', () => {
+                state.ButtanaTurnsWolfOnSave = !state.ButtanaTurnsWolfOnSave;
                 render();
             });
-            document.getElementById('btn-buttana-no-limit').addEventListener('click', () => {
-                state.buttanaNoLimitRepeat = !state.buttanaNoLimitRepeat;
+            document.getElementById('btn-Buttana-no-limit').addEventListener('click', () => {
+                state.ButtanaNoLimitRepeat = !state.ButtanaNoLimitRepeat;
                 render();
             });
             document.querySelectorAll('.role-dec').forEach(btn => {
@@ -1707,37 +1707,37 @@
             });
         }
 
-        function renderNightbuttana() {
+        function renderNightButtana() {
             const alive = getAlivePlayers();
             let chosen = null;
             appContainer.innerHTML = `
                 <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-lg mx-auto w-full border border-indigo-500/40 animate-slide-up">
-                    <h2 class="font-display text-2xl font-bold text-indigo-400 mb-1">buttana</h2>
-                    <p class="text-sm text-slate-300 mb-5">Scegli un giocatore da proteggere dall’attacco dei Lupi${state.buttanaNoLimitRepeat ? ' (anche te stessa o la stessa persona di ieri)' : ''}.</p>
+                    <h2 class="font-display text-2xl font-bold text-indigo-400 mb-1">Buttana</h2>
+                    <p class="text-sm text-slate-300 mb-5">Scegli un giocatore da proteggere dall’attacco dei Lupi${state.ButtanaNoLimitRepeat ? ' (anche te stessa o la stessa persona di ieri)' : ''}.</p>
                     <div class="grid grid-cols-2 gap-2.5 mb-6">
                         ${alive.map(p => {
-                            const blocked = !state.buttanaNoLimitRepeat && p.id === state.lastbuttanaTargetId;
-                            return `<button type="button" data-buttana-id="${p.id}" ${blocked ? 'disabled' : ''} class="buttana-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 transition ${blocked ? 'opacity-35 cursor-not-allowed' : 'hover:border-indigo-400'}">${escapeHtml(p.name)} ${blocked ? '<span class="block text-[10px] text-slate-400">Già protetto</span>' : ''}</button>`;
+                            const blocked = !state.ButtanaNoLimitRepeat && p.id === state.lastButtanaTargetId;
+                            return `<button type="button" data-Buttana-id="${p.id}" ${blocked ? 'disabled' : ''} class="Buttana-target p-3 rounded-xl bg-midnight-900 border border-slate-700 text-sm font-medium text-slate-200 transition ${blocked ? 'opacity-35 cursor-not-allowed' : 'hover:border-indigo-400'}">${escapeHtml(p.name)} ${blocked ? '<span class="block text-[10px] text-slate-400">Già protetto</span>' : ''}</button>`;
                         }).join('')}
                     </div>
-                    <button type="button" id="btn-confirm-buttana" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">Conferma Protezione</button>
+                    <button type="button" id="btn-confirm-Buttana" class="w-full py-3.5 rounded-2xl gold-btn font-display font-bold uppercase tracking-wider opacity-50 pointer-events-none">Conferma Protezione</button>
                 </div>
             `;
-            const btnConfirm = document.getElementById('btn-confirm-buttana');
-            document.querySelectorAll('.buttana-target:not([disabled])').forEach(btn => {
+            const btnConfirm = document.getElementById('btn-confirm-Buttana');
+            document.querySelectorAll('.Buttana-target:not([disabled])').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    document.querySelectorAll('.buttana-target').forEach(b => b.classList.remove('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200'));
+                    document.querySelectorAll('.Buttana-target').forEach(b => b.classList.remove('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200'));
                     btn.classList.add('border-indigo-400', 'bg-indigo-950/60', 'text-indigo-200');
-                    chosen = Number(btn.dataset.buttanaId);
+                    chosen = Number(btn.dataset.ButtanaId);
                     btnConfirm.classList.remove('opacity-50', 'pointer-events-none');
                 });
             });
             btnConfirm.addEventListener('click', () => {
                 if (!chosen) return;
-                state.nightActions.buttanaTargetId = chosen;
+                state.nightActions.ButtanaTargetId = chosen;
                 const target = state.players.find(p => p.id === chosen);
-                addLog(`La buttana ha protetto ${target ? target.name : 'un giocatore'}.`, 'Notte');
-                advanceAfterbuttana();
+                addLog(`La Buttana ha protetto ${target ? target.name : 'un giocatore'}.`, 'Notte');
+                advanceAfterButtana();
             });
         }
 
@@ -1987,7 +1987,7 @@
                 case 'night_wolves': renderNightWolves(); break;
                 case 'night_lupacchiotto': renderNightLupacchiotto(); break;
                 case 'night_serial_killer': renderNightSerialKiller(); break;
-                case 'night_buttana': renderNightbuttana(); break;
+                case 'night_Buttana': renderNightButtana(); break;
                 case 'night_seer': renderNightSeer(); break;
                 case 'dawn': renderDawn(); break;
                 case 'day_vote': renderDayVote(); break;
